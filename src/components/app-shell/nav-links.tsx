@@ -9,9 +9,12 @@ export interface NavItem {
   icon: IconName;
   /** Match only this exact path (for the section's home). */
   exact?: boolean;
+  /** Other path prefixes that also belong to this item. */
+  also?: readonly string[];
 }
 
 function isActive(pathname: string, item: NavItem) {
+  if (item.also?.some((prefix) => pathname.startsWith(prefix))) return true;
   return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 

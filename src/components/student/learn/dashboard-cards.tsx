@@ -3,6 +3,7 @@ import { stickerSrc } from "@/config/avatars";
 import type { DailyWord } from "@/config/words";
 import type { Locale } from "@/i18n/config";
 import type { StudentCopy } from "@/i18n/app/student-copy";
+import { plural } from "@/i18n/plural";
 import { ACHIEVEMENTS, WEEKLY_GOAL_DAYS, type Engagement } from "@/lib/student/engagement";
 import { lessonTitle, type LessonRow } from "@/lib/student/queries";
 import { SpeakButton } from "./speak-button";
@@ -21,7 +22,7 @@ export function fill(template: string, values: Record<string, string | number>):
 
 const CARD = "rounded-[28px] bg-white p-5 ring-1 ring-rose-100 md:p-6";
 
-export function StreakCard({ copy, engagement }: { copy: HomeCopy; engagement: Engagement }) {
+export function StreakCard({ lang, copy, engagement }: { lang: Locale; copy: HomeCopy; engagement: Engagement }) {
   const studiedToday = engagement.activeToday;
   const hint = engagement.streak === 0 ? copy.streakZero : studiedToday ? copy.streakDone : copy.streakKeep;
   return (
@@ -30,7 +31,7 @@ export function StreakCard({ copy, engagement }: { copy: HomeCopy; engagement: E
         <Sticker name="fire" size={44} className={engagement.streak > 0 ? "" : "opacity-40 grayscale"} />
         <p>
           <span className="block text-[30px] font-bold leading-none text-rose-900 tabular-nums">{engagement.streak}</span>
-          <span className="text-[13px] text-muted">{copy.streak}</span>
+          <span className="text-[13px] text-muted">{plural(lang, engagement.streak, copy.streak)}</span>
         </p>
       </div>
       <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label={copy.weekGoal}>

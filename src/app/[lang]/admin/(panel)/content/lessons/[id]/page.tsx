@@ -40,7 +40,7 @@ export default async function LessonEditorPage({ params, searchParams }: PagePro
 
   return (
     <>
-      <Link href={`/${lang}/admin/content/${lesson.level}`} className="text-[13.5px] text-rose-700 hover:underline">← {copy.title} · {lesson.level}</Link>
+      <Link href={`/${lang}/admin/content/${lesson.level}`} className="text-[13.5px] text-rose-700 hover:underline"><span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {copy.title} · {lesson.level}</Link>
       <PageHeader title={pick(lesson.title, lang) || copy.editor}>
         <span className="flex flex-wrap items-center gap-2">
           <Badge tone={lesson.published ? "mint" : "gray"}>{lesson.published ? copy.live : copy.draft}</Badge>

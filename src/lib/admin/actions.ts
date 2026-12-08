@@ -6,6 +6,8 @@ import { addMonths } from "@/lib/auth/access";
 import { requireSuperadmin } from "@/lib/auth/dal";
 import { logActivity } from "@/lib/auth/security";
 import { LEVEL_CODES, PAYMENT_METHODS, PLANS, type Subscription } from "@/lib/auth/types";
+import { parseClassForm } from "@/lib/live/class-form";
+import { parsePhone } from "@/lib/phone";
 import { SETTINGS_TAG } from "@/lib/public-settings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -141,8 +143,16 @@ export async function activatePlan(formData: FormData) {
     activated_by: ctx.userId,
     notes: str(formData, "notes").slice(0, 300) || null,
   });
-  await logActivity({ action: "admin_plan_activated", userId: ctx.userId, email: ctx.email, meta: { target: userId, plan, months, startsAt: startRaw } });
-  finish(lang, returnTo, !error);
+  // Optional: the payment that paid for it, in the same step.
+  let paymentError: unknown = null;
+  if (!error && formData.get("alsoPayment") === "on") {
+    const payment = parsePayment(formData);
+    paymentError = payment
+      ? (await supabase.from("payments").insert({ ...payment, student_id: userId, paid_at: effectiveStart.toISOString(), recorded_by: ctx.userId })).error
+      : "invalid payment";
+  }
+  await logActivity({ action: "admin_plan_activated", userId: ctx.userId, email: ctx.email, meta: { target: userId, plan, months, startsAt: startRaw, payment: formData.get("alsoPayment") === "on" } });
+  finish(lang, returnTo, !error && !paymentError);
 }
 
 // Renew one month: the current plan is extended in place (so the student sees the new end date
@@ -190,29 +200,78 @@ export async function removePlan(formData: FormData) {
   finish(lang, returnTo, !error);
 }
 
-export async function recordPayment(formData: FormData) {
-  const { lang, ctx, returnTo, supabase } = await begin(formData);
-  const userId = targetId(formData);
+// Amount (optional), currency, method and note of a payment form, or null if invalid.
+function parsePayment(formData: FormData) {
   const method = oneOf(str(formData, "method"), PAYMENT_METHODS);
   const amountRaw = str(formData, "amount").replace(",", ".");
   const amount = amountRaw === "" ? null : Number(amountRaw);
   const currency = str(formData, "currency").toUpperCase() || "MAD";
-  const paidRaw = str(formData, "paidAt");
   const amountOk = amount === null || (Number.isFinite(amount) && amount >= 0 && amount < 1_000_000);
-  if (!userId || !method || !amountOk || !/^[A-Z]{3}$/.test(currency) || !DATE_RE.test(paidRaw)) {
-    finish(lang, returnTo, false);
-  }
+  if (!method || !amountOk || !/^[A-Z]{3}$/.test(currency)) return null;
+  return { amount, currency, method, note: str(formData, "note").slice(0, 300) || null };
+}
+
+export async function recordPayment(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  const payment = parsePayment(formData);
+  const paidRaw = str(formData, "paidAt");
+  if (!userId || !payment || !DATE_RE.test(paidRaw)) finish(lang, returnTo, false);
 
   const { error } = await supabase.from("payments").insert({
+    ...payment,
     student_id: userId,
-    amount,
-    currency,
-    method,
     paid_at: new Date(`${paidRaw}T12:00:00Z`).toISOString(),
     recorded_by: ctx.userId,
-    note: str(formData, "note").slice(0, 300) || null,
   });
-  await logActivity({ action: "admin_payment_recorded", userId: ctx.userId, email: ctx.email, meta: { target: userId, method } });
+  await logActivity({ action: "admin_payment_recorded", userId: ctx.userId, email: ctx.email, meta: { target: userId, method: payment.method } });
+  finish(lang, returnTo, !error);
+}
+
+// WhatsApp number of any account (digits with country code; empty clears it).
+export async function updatePhone(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  const phone = parsePhone(str(formData, "phone"));
+  if (!userId || phone === null) finish(lang, returnTo, false);
+
+  const { error } = await supabase.from("profiles").update({ phone: phone || null }).eq("id", userId);
+  await logActivity({ action: "admin_phone_changed", userId: ctx.userId, email: ctx.email, meta: { target: userId } });
+  finish(lang, returnTo, !error);
+}
+
+// Live classes of any teacher (Admin > Live classes).
+async function liveTeacherId(supabase: Awaited<ReturnType<typeof createClient>>, raw: string): Promise<string | null> {
+  if (!UUID_RE.test(raw)) return null;
+  const { data } = await supabase.from("profiles").select("role").eq("id", raw).maybeSingle();
+  return data?.role === "teacher" ? raw : null;
+}
+
+export async function saveLiveClassAdmin(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const classId = str(formData, "classId");
+  const fields = await parseClassForm(formData);
+  const teacherId = await liveTeacherId(supabase, str(formData, "teacherId"));
+  if (!fields || !teacherId || (classId !== "" && !UUID_RE.test(classId))) finish(lang, returnTo, false);
+
+  const row = { ...fields, teacher_id: teacherId };
+  const { error } = classId
+    ? await supabase.from("live_classes").update(row).eq("id", classId)
+    : await supabase.from("live_classes").insert(row);
+  await logActivity({ action: classId ? "admin_live_updated" : "admin_live_created", userId: ctx.userId, email: ctx.email, meta: { classId, teacherId } });
+  revalidatePath(`/${lang}/teacher`, "layout");
+  revalidatePath(`/${lang}/app`, "layout");
+  finish(lang, returnTo, !error);
+}
+
+export async function deleteLiveClassAdmin(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const classId = str(formData, "classId");
+  if (!UUID_RE.test(classId)) finish(lang, returnTo, false);
+  const { error } = await supabase.from("live_classes").delete().eq("id", classId);
+  await logActivity({ action: "admin_live_deleted", userId: ctx.userId, email: ctx.email, meta: { classId } });
+  revalidatePath(`/${lang}/teacher`, "layout");
+  revalidatePath(`/${lang}/app`, "layout");
   finish(lang, returnTo, !error);
 }
 

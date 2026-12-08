@@ -2,7 +2,8 @@ import "server-only";
 import type { Locale } from "@/i18n/config";
 import { computeAccess, type Access } from "@/lib/auth/access";
 import { requireSuperadmin } from "@/lib/auth/dal";
-import type { PaymentMethod, Profile, Subscription } from "@/lib/auth/types";
+import type { LevelCode, PaymentMethod, Profile, Subscription } from "@/lib/auth/types";
+import { getPublicSettings } from "@/lib/public-settings";
 import { createClient } from "@/lib/supabase/server";
 
 // Every read here runs as the signed-in superadmin, so RLS checks it a second time.
@@ -12,15 +13,16 @@ export interface Person extends Profile {
   subscriptions: Subscription[];
 }
 
-const PROFILE_COLUMNS = "id, email, full_name, role, level, teacher_id, locale, blocked, created_at";
+const PROFILE_COLUMNS = "id, email, full_name, role, level, teacher_id, locale, blocked, created_at, avatar, phone";
 const SUBSCRIPTION_COLUMNS = "id, student_id, plan, starts_at, expires_at, notes";
 
 export async function listPeople(lang: Locale): Promise<Person[]> {
   await requireSuperadmin(lang);
   const supabase = await createClient();
-  const [profiles, subscriptions] = await Promise.all([
+  const [profiles, subscriptions, settings] = await Promise.all([
     supabase.from("profiles").select(PROFILE_COLUMNS).order("created_at", { ascending: false }).returns<Profile[]>(),
     supabase.from("subscriptions").select(SUBSCRIPTION_COLUMNS).returns<Subscription[]>(),
+    getPublicSettings(),
   ]);
   if (profiles.error) throw new Error(profiles.error.message);
   const byStudent = new Map<string, Subscription[]>();
@@ -29,7 +31,7 @@ export async function listPeople(lang: Locale): Promise<Person[]> {
   }
   return (profiles.data ?? []).map((profile) => {
     const subs = byStudent.get(profile.id) ?? [];
-    return { ...profile, subscriptions: subs, access: computeAccess(subs) };
+    return { ...profile, subscriptions: subs, access: computeAccess(subs, new Date(), settings.expiryWarningDays) };
   });
 }
 
@@ -76,12 +78,13 @@ export async function listPayments(lang: Locale, studentId?: string): Promise<Pa
 export interface LiveClassRow {
   id: string;
   teacher_id: string;
-  level: string;
+  level: LevelCode;
   title: string;
   starts_at: string;
   duration_min: number;
   max_students: number;
   meet_url: string | null;
+  only_my_students: boolean;
 }
 
 export async function listLiveClasses(lang: Locale): Promise<LiveClassRow[]> {
@@ -89,7 +92,7 @@ export async function listLiveClasses(lang: Locale): Promise<LiveClassRow[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("live_classes")
-    .select("id, teacher_id, level, title, starts_at, duration_min, max_students, meet_url")
+    .select("id, teacher_id, level, title, starts_at, duration_min, max_students, meet_url, only_my_students")
     .order("starts_at", { ascending: false })
     .limit(100)
     .returns<LiveClassRow[]>();

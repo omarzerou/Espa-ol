@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { AccountPage } from "@/components/account/account-page";
 import { isLocale } from "@/i18n/config";
 
@@ -11,7 +12,7 @@ export default async function Page({ params, searchParams }: PageProps<"/[lang]/
   if (!isLocale(lang)) notFound();
   const { status } = await searchParams;
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageSkeleton />}>
       <AccountPage lang={lang} status={status} />
     </Suspense>
   );

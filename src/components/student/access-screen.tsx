@@ -73,5 +73,6 @@ export function AccessScreen({ lang, name, access, whatsappNumber }: AccessScree
 export function expiryWarning(copy: AccessCopy, days: number): string {
   if (days <= 1) return copy.active.soonOne;
   if (days === 2) return copy.active.soonTwo;
+  if (days >= 11) return copy.active.soonMany.replace("{days}", String(days));
   return copy.active.soon.replace("{days}", String(days));
 }

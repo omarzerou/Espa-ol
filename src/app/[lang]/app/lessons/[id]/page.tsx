@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { AccessScreen } from "@/components/student/access-screen";
 import { StickerBurst } from "@/components/student/learn/celebration";
 import { fill } from "@/components/student/learn/dashboard-cards";
@@ -14,7 +15,7 @@ import { getWhatsappNumber } from "@/lib/settings";
 import { saveLessonNote, setLessonDone } from "@/lib/student/actions";
 import { recordActivity, XP_LESSON_DONE } from "@/lib/student/engagement";
 import { getSignedLessonFiles, videoEmbed, type SignedFile } from "@/lib/content/media";
-import { getLessonNote, lessonTitle, listLessons, requireStudent, type LessonRow } from "@/lib/student/queries";
+import { getLessonNote, lessonLevel, lessonTitle, listLessons, requireStudent, reviewableLevels, type LessonRow } from "@/lib/student/queries";
 
 // Per-user data read on every request: navigations here may wait for the server.
 export const instant = false;
@@ -29,7 +30,7 @@ export default async function LessonPage({ params, searchParams }: PageProps<"/[
   const query = await searchParams;
   const tab = TABS.find((t) => t === query.tab) ?? "video";
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageSkeleton />}>
       <Lesson lang={lang} id={id} tab={tab} done={query.done === "1"} status={typeof query.status === "string" ? query.status : undefined} />
     </Suspense>
   );
@@ -55,8 +56,10 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
   }
   const copy = STUDENT_COPY[lang];
   const t = copy.lessons;
+  const level = UUID_RE.test(id) ? await lessonLevel(id) : null;
+  if (!level || !reviewableLevels(ctx.profile.level).includes(level)) notFound();
   const [lessons, note, files] = await Promise.all([
-    listLessons(ctx.userId, ctx.profile.level),
+    listLessons(ctx.userId, level),
     getLessonNote(ctx.userId, id),
     UUID_RE.test(id) ? getSignedLessonFiles(id) : Promise.resolve([]),
   ]);
@@ -81,7 +84,7 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
         <ol className="flex flex-wrap items-center gap-1.5">
           <li><Link href={`/${lang}/app`} className="hover:text-rose-700 hover:underline">{t.home}</Link></li>
           <li aria-hidden="true" className="rtl:-scale-x-100">›</li>
-          <li><Link href={`/${lang}/app/lessons`} className="hover:text-rose-700 hover:underline">{t.title} <span dir="ltr">{lesson.level}</span></Link></li>
+          <li><Link href={lesson.level === ctx.profile.level ? `/${lang}/app/lessons` : `/${lang}/app/lessons?level=${lesson.level}`} className="hover:text-rose-700 hover:underline">{t.title} <span dir="ltr">{lesson.level}</span></Link></li>
           <li aria-hidden="true" className="rtl:-scale-x-100">›</li>
           <li aria-current="page" className="text-muted">{fill(copy.home.lessonN, { n: lesson.sort })}</li>
         </ol>

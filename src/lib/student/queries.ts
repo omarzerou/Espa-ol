@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import type { Locale } from "@/i18n/config";
 import { computeAccess, type Access } from "@/lib/auth/access";
 import { homePathFor, requireUser, type AuthContext } from "@/lib/auth/dal";
-import type { LevelCode, Subscription } from "@/lib/auth/types";
+import { LEVEL_CODES, type LevelCode, type Subscription } from "@/lib/auth/types";
 import type { VocabItem } from "@/lib/content/types";
 
 export type { VocabItem };
@@ -55,6 +55,18 @@ export async function listLessons(studentId: string, level: LevelCode): Promise<
     const row = l as Omit<LessonRow, "done">;
     return { ...row, vocab: Array.isArray(row.vocab) ? row.vocab : [], done: done.has(row.id) };
   });
+}
+
+/** Levels a student may open: hers and the ones below (to review). */
+export function reviewableLevels(level: LevelCode): LevelCode[] {
+  return LEVEL_CODES.slice(0, LEVEL_CODES.indexOf(level) + 1);
+}
+
+/** Level of a lesson the student can read (RLS), or null. */
+export async function lessonLevel(lessonId: string): Promise<LevelCode | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("lessons").select("level").eq("id", lessonId).maybeSingle<{ level: LevelCode }>();
+  return data?.level ?? null;
 }
 
 /** First lesson not done yet (null when the level is complete). */

@@ -7,6 +7,8 @@ const AR = {
   intro: "اسمكِ وصورتكِ ولغتكِ وكلمة المرور.",
   profile: "الملف الشخصي",
   name: "الاسم",
+  phone: "رقم واتساب",
+  phoneHint: "مع رمز الدولة، مثلاً 212600000000. لكي تتواصل معكِ أستاذتكِ.",
   avatar: "الصورة",
   avatarHint: "اختاري ملصقاً يمثّلكِ.",
   noAvatar: "الأحرف الأولى",
@@ -31,6 +33,7 @@ const AR = {
     passwordChanged: "تم تغيير كلمة المرور.",
     wrongPassword: "كلمة المرور الحالية غير صحيحة.",
     passwordShort: "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل، والكلمتان متطابقتان.",
+    phone: "رقم الهاتف غير صحيح. اكتبيه مع رمز الدولة.",
   },
 };
 
@@ -42,6 +45,8 @@ const ES: AccountCopy = {
   intro: "Tu nombre, tu foto, tu idioma y tu contraseña.",
   profile: "Perfil",
   name: "Nombre",
+  phone: "Número de WhatsApp",
+  phoneHint: "Con el prefijo del país, por ejemplo 34600000000. Así tu profesora puede escribirte.",
   avatar: "Foto",
   avatarHint: "Elige un sticker que te represente.",
   noAvatar: "Iniciales",
@@ -66,6 +71,7 @@ const ES: AccountCopy = {
     passwordChanged: "Contraseña cambiada.",
     wrongPassword: "La contraseña actual no es correcta.",
     passwordShort: "La contraseña nueva debe tener al menos 8 caracteres y coincidir en los dos campos.",
+    phone: "El número no es válido. Escríbelo con el prefijo del país.",
   },
 };
 

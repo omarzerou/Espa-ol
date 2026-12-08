@@ -14,6 +14,8 @@ export interface Profile {
   blocked: boolean;
   created_at: string;
   avatar: string | null;
+  /** Digits with country code, for WhatsApp. */
+  phone: string | null;
 }
 
 export interface Subscription {

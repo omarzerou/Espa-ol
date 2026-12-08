@@ -30,7 +30,7 @@ export default async function LevelContentPage({ params, searchParams }: PagePro
 
   return (
     <>
-      <Link href={`/${lang}/admin/content`} className="text-[13.5px] text-rose-700 hover:underline">← {copy.backToContent}</Link>
+      <Link href={`/${lang}/admin/content`} className="text-[13.5px] text-rose-700 hover:underline"><span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {copy.backToContent}</Link>
       <PageHeader title={`${copy.title} · ${level}`} />
       <StatusBanner lang={lang} status={status} />
 

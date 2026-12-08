@@ -114,7 +114,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
       <ContinueCard lang={lang} copy={copy.home} lessons={lessons} next={next} />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <StreakCard copy={copy.home} engagement={engagement} />
+        <StreakCard lang={lang} copy={copy.home} engagement={engagement} />
         <GoalCard copy={copy.home} engagement={engagement} />
       </div>
 

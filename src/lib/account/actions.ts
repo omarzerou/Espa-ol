@@ -6,6 +6,7 @@ import { isAvatar } from "@/config/avatars";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
 import { homePathFor, requireUser } from "@/lib/auth/dal";
 import { logActivity } from "@/lib/auth/security";
+import { parsePhone } from "@/lib/phone";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,7 +26,7 @@ async function begin(formData: FormData) {
   return { lang, ctx, accountPath: `${homePathFor(lang, ctx.profile.role)}/account` };
 }
 
-// Name, avatar and interface language of the signed-in user (columns the profile guard allows).
+// Name, avatar, phone and interface language of the signed-in user (columns the profile guard allows).
 export async function updateMyProfile(formData: FormData): Promise<void> {
   const { lang, ctx } = await begin(formData);
   const name = field(formData, "fullName").trim().slice(0, MAX_NAME);
@@ -33,11 +34,13 @@ export async function updateMyProfile(formData: FormData): Promise<void> {
   const avatar = isAvatar(avatarRaw) ? avatarRaw : null;
   const localeRaw = field(formData, "locale");
   const locale: Locale = isLocale(localeRaw) ? localeRaw : lang;
+  const phone = parsePhone(field(formData, "phone"));
+  if (phone === null) redirect(`${homePathFor(lang, ctx.profile.role)}/account?status=phone`);
 
   const supabase = await createClient();
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: name || ctx.profile.full_name, avatar, locale })
+    .update({ full_name: name || ctx.profile.full_name, avatar, locale, phone: phone || null })
     .eq("id", ctx.userId);
   if (error) console.error("profile update failed:", error.code);
   await logActivity({ action: "profile_updated", userId: ctx.userId, email: ctx.email });

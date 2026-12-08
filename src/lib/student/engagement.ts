@@ -31,6 +31,8 @@ export interface Engagement {
   week: boolean[];
   activeThisWeek: number;
   earned: Set<AchievementCode>;
+  /** Last school day with activity (YYYY-MM-DD), null if never. */
+  lastActiveDay: string | null;
 }
 
 /** YYYY-MM-DD in the school's time zone. */
@@ -67,6 +69,7 @@ export async function getEngagement(studentId: string, now: Date): Promise<Engag
     week,
     activeThisWeek: week.filter(Boolean).length,
     earned: new Set((achievements.data ?? []).map((a) => a.code as AchievementCode)),
+    lastActiveDay: rows[0]?.day ?? null,
   };
 }
 

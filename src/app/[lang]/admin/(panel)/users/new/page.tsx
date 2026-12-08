@@ -23,7 +23,7 @@ export default async function NewAccountPage({ params, searchParams }: PageProps
 
   return (
     <>
-      <Link href={`/${lang}/admin/users`} className="text-[13.5px] text-rose-700 hover:underline">← {copy.common.back}</Link>
+      <Link href={`/${lang}/admin/users`} className="text-[13.5px] text-rose-700 hover:underline"><span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {copy.common.back}</Link>
       <PageHeader title={copy.users.newTitle} />
       {errorText ? <p role="alert" className="mb-4 rounded-2xl bg-rose-50 px-4 py-3 text-[14px] text-rose-800 ring-1 ring-rose-200">{errorText}</p> : null}
       <p className="-mt-2 mb-5 max-w-2xl text-[14px] text-muted">{copy.users.newHint}</p>

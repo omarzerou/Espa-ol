@@ -4,7 +4,10 @@ import { Badge, FormContext, PageHeader, SectionTitle, StatusBanner, AccessBadge
 import { BUTTON_DANGER, BUTTON_GHOST, BUTTON_SMALL, CARD, SELECT } from "@/components/ui/styles";
 import { isLocale } from "@/i18n/config";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
-import { activatePlan, assignTeacher, removePlan, renewPlan, setAccountPassword, setBlocked, updateLevel, updateRole } from "@/lib/admin/actions";
+import { activatePlan, assignTeacher, removePlan, renewPlan, setAccountPassword, setBlocked, updateLevel, updatePhone, updateRole } from "@/lib/admin/actions";
+import { ConfirmButton } from "@/components/ui/confirm-button";
+import { WhatsappLink } from "@/components/ui/whatsapp-link";
+import { PAYMENT_METHODS } from "@/lib/auth/types";
 import { PasswordField } from "@/components/admin/password-field";
 import { getPerson, listPayments, listPeople } from "@/lib/admin/queries";
 import { requireSuperadmin } from "@/lib/auth/dal";
@@ -36,12 +39,13 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
 
   return (
     <>
-      <Link href={`/${lang}/admin/users`} className="text-[13.5px] text-rose-700 hover:underline">← {copy.common.back}</Link>
+      <Link href={`/${lang}/admin/users`} className="text-[13.5px] text-rose-700 hover:underline"><span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {copy.common.back}</Link>
       <PageHeader title={person.full_name || person.email}>
         <span className="flex flex-wrap items-center gap-2">
           <Badge tone="gray">{copy.common.roles[person.role]}</Badge>
           {person.blocked ? <Badge tone="rose">{copy.common.blocked}</Badge> : null}
           {isStudent ? <AccessBadge lang={lang} access={person.access} /> : null}
+          <WhatsappLink phone={person.phone} label={copy.users.writeWhatsapp} showLabel />
         </span>
       </PageHeader>
       <StatusBanner lang={lang} status={status} />
@@ -113,9 +117,20 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
                     <option value="teacher">{copy.common.roles.teacher}</option>
                   </select>
                 </label>
-                <button type="submit" className={BUTTON_GHOST}>{copy.common.save}</button>
+                <ConfirmButton message={copy.users.confirmRole} className={BUTTON_GHOST}>{copy.common.save}</ConfirmButton>
               </form>
             )}
+
+            <form action={updatePhone} className="flex items-end gap-2">
+              <FormContext lang={lang} back={back} />
+              <input type="hidden" name="userId" value={person.id} />
+              <label className="flex-1 text-[13px] text-muted">
+                {copy.users.phone}
+                <input name="phone" type="tel" inputMode="tel" dir="ltr" maxLength={20} defaultValue={person.phone ?? ""} className={`${SELECT} mt-1.5`} />
+                <span className="mt-1 block text-[12px] text-subtle">{copy.users.phoneHint}</span>
+              </label>
+              <button type="submit" className={`${BUTTON_GHOST} mb-6`}>{copy.common.save}</button>
+            </form>
 
             {isStudent ? (
               <>
@@ -170,9 +185,11 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
                 <FormContext lang={lang} back={back} />
                 <input type="hidden" name="userId" value={person.id} />
                 <input type="hidden" name="blocked" value={person.blocked ? "false" : "true"} />
-                <button type="submit" className={person.blocked ? BUTTON_GHOST : BUTTON_DANGER}>
-                  {person.blocked ? copy.users.unblock : copy.users.block}
-                </button>
+                {person.blocked ? (
+                  <button type="submit" className={BUTTON_GHOST}>{copy.users.unblock}</button>
+                ) : (
+                  <ConfirmButton message={copy.users.confirmBlock} className={BUTTON_DANGER}>{copy.users.block}</ConfirmButton>
+                )}
                 {!person.blocked ? <p className="mt-2 text-[12.5px] text-subtle">{copy.users.blockHint}</p> : null}
               </form>
             ) : null}
@@ -195,6 +212,33 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
                   <input type="number" name="months" min={1} max={12} defaultValue={1} required className={`${SELECT} mt-1.5`} />
                 </label>
               </div>
+              <fieldset className="rounded-2xl bg-rose-50/60 px-4 py-3 text-[13px] text-muted">
+                <label className="inline-flex items-center gap-2 text-ink">
+                  <input type="checkbox" name="alsoPayment" className="size-4 accent-rose-600" />
+                  {copy.users.alsoPayment}
+                </label>
+                <span className="mt-0.5 block text-[12px] text-subtle">{copy.users.alsoPaymentHint}</span>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <label>
+                    {copy.payments.amount}
+                    <input type="text" name="amount" inputMode="decimal" dir="ltr" className={`${SELECT} mt-1.5`} />
+                  </label>
+                  <label>
+                    {copy.payments.currency}
+                    <select name="currency" defaultValue="MAD" className={`${SELECT} mt-1.5`} dir="ltr">
+                      <option>MAD</option>
+                      <option>EUR</option>
+                      <option>USD</option>
+                    </select>
+                  </label>
+                  <label>
+                    {copy.payments.method}
+                    <select name="method" defaultValue="bank_transfer" className={`${SELECT} mt-1.5`}>
+                      {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{copy.common.methods[m]}</option>)}
+                    </select>
+                  </label>
+                </div>
+              </fieldset>
               {/* One click: the button pressed decides the plan. */}
               <div className="flex flex-wrap gap-2 pt-1">
                 <button type="submit" name="plan" value="basic" className={BUTTON_SMALL}>{copy.users.activateBasic}</button>
@@ -207,7 +251,7 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
               <form action={removePlan} className="mt-4 border-t border-rose-100 pt-4">
                 <FormContext lang={lang} back={back} />
                 <input type="hidden" name="userId" value={person.id} />
-                <button type="submit" className={BUTTON_DANGER}>{copy.users.removePlan}</button>
+                <ConfirmButton message={copy.users.confirmRemovePlan} className={BUTTON_DANGER}>{copy.users.removePlan}</ConfirmButton>
                 <p className="mt-2 text-[12.5px] text-subtle">{copy.users.removePlanHint}</p>
               </form>
             ) : null}
@@ -229,7 +273,7 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
                 {person.subscriptions.map((s) => (
                   <li key={s.id} className="flex justify-between gap-2 py-2">
                     <span className="font-medium text-ink">{copy.common.plans[s.plan]}</span>
-                    <span className="text-muted">{formatDate(s.starts_at, lang)} → {formatDate(s.expires_at, lang)}</span>
+                    <span className="text-muted">{formatDate(s.starts_at, lang)} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span> {formatDate(s.expires_at, lang)}</span>
                   </li>
                 ))}
               </ul>

@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { PluralForms } from "@/i18n/plural";
 
 // Texts of the student panel (lessons and live classes).
 const AR = {
@@ -14,7 +15,7 @@ const AR = {
     greetAfternoon: "مساء الخير",
     greetEvening: "مساء النور",
     greetSub: "خطوة صغيرة كل يوم، وستتكلمين الإسبانية.",
-    streak: "أيام متتالية",
+    streak: { one: "يوم متتالٍ", two: "يومان متتاليان", few: "أيام متتالية", many: "يوماً متتالياً", other: "يوم متتالٍ" } as PluralForms,
     streakZero: "ابدئي سلسلتكِ اليوم بدرس واحد.",
     streakKeep: "ادرسي اليوم لتحافظي على السلسلة.",
     streakDone: "أحسنتِ، درستِ اليوم.",
@@ -55,7 +56,9 @@ const AR = {
     prev: "الدرس السابق",
     error: "حدث خطأ، حاولي مرة أخرى.",
     home: "الرئيسية",
-    progressOf: "{done} من {total} دروس",
+    progressOf: "أكملتِ {done} من أصل {total}",
+    levels: "المستويات",
+    review: "مراجعة",
     tabs: { video: "الفيديو", reading: "القراءة", vocab: "المفردات", notes: "ملاحظاتي" },
     openPdf: "فتح ملف PDF",
     vocabEmpty: "ستضيف الأستاذة مفردات هذا الدرس قريباً.",
@@ -112,7 +115,7 @@ const ES: StudentCopy = {
     greetAfternoon: "Buenas tardes",
     greetEvening: "Buenas noches",
     greetSub: "Un pasito cada día y acabarás hablando español.",
-    streak: "días seguidos",
+    streak: { one: "día seguido", other: "días seguidos" },
     streakZero: "Empieza tu racha hoy con una lección.",
     streakKeep: "Estudia hoy para no perder la racha.",
     streakDone: "¡Bien! Hoy ya has estudiado.",
@@ -154,6 +157,8 @@ const ES: StudentCopy = {
     error: "Algo ha fallado. Inténtalo de nuevo.",
     home: "Inicio",
     progressOf: "{done} de {total} lecciones",
+    levels: "Niveles",
+    review: "repaso",
     tabs: { video: "Vídeo", reading: "Leer", vocab: "Vocabulario", notes: "Mis notas" },
     openPdf: "Abrir el PDF",
     vocabEmpty: "Tu profesora añadirá pronto el vocabulario de esta lección.",

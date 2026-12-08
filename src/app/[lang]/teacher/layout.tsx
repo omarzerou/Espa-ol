@@ -34,7 +34,7 @@ async function TeacherShell({ lang, children }: { lang: Locale; children: ReactN
       homeHref={`/${lang}/teacher`}
       accountHref={`/${lang}/teacher/account`}
       nav={[
-        { href: `/${lang}/teacher`, label: copy.nav.students, icon: "users", exact: true },
+        { href: `/${lang}/teacher`, label: copy.nav.students, icon: "users", exact: true, also: [`/${lang}/teacher/students/`] },
         { href: `/${lang}/teacher/live`, label: copy.nav.live, icon: "live" },
       ]}
     >

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { PageSkeleton } from "@/components/ui/page-skeleton";
 import base from "@/components/sections/how-it-works/how.module.css";
 import { AccessScreen } from "@/components/student/access-screen";
 import { JoinButton } from "@/components/student/join-button";
@@ -19,7 +20,7 @@ export default async function LivePage({ params }: PageProps<"/[lang]/app/live">
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<PageSkeleton />}>
       <Live lang={lang} />
     </Suspense>
   );

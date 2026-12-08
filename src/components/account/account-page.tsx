@@ -11,7 +11,7 @@ import type { Subscription } from "@/lib/auth/types";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
-const STATUS_KEYS = ["saved", "error", "passwordChanged", "wrongPassword", "passwordShort"] as const;
+const STATUS_KEYS = ["saved", "error", "passwordChanged", "wrongPassword", "passwordShort", "phone"] as const;
 type StatusKey = (typeof STATUS_KEYS)[number];
 
 function Hidden({ lang }: { lang: Locale }) {
@@ -67,6 +67,11 @@ export async function AccountPage({ lang, status }: { lang: Locale; status?: str
             <input name="fullName" defaultValue={ctx.profile.full_name} maxLength={80} autoComplete="name" className={FIELD} />
           </label>
           <p className="text-[13px] text-subtle">{copy.email}: <span dir="ltr">{ctx.email}</span></p>
+          <label className="block text-[13.5px] text-muted">
+            {copy.phone}
+            <input name="phone" type="tel" inputMode="tel" dir="ltr" defaultValue={ctx.profile.phone ?? ""} maxLength={20} autoComplete="tel" className={FIELD} />
+            <span className="mt-1 block text-[12.5px] text-subtle">{copy.phoneHint}</span>
+          </label>
 
           <fieldset>
             <legend className="text-[13.5px] text-muted">{copy.avatar}</legend>
@@ -123,7 +128,7 @@ export async function AccountPage({ lang, status }: { lang: Locale; status?: str
                 {subs.map((s) => (
                   <li key={s.id} className="flex justify-between gap-3 py-2">
                     <span className="font-medium text-ink">{plans[s.plan]}</span>
-                    <span className="text-subtle">{formatDate(s.starts_at, lang)} → {formatDate(s.expires_at, lang)}</span>
+                    <span className="text-subtle">{formatDate(s.starts_at, lang)} <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span> {formatDate(s.expires_at, lang)}</span>
                   </li>
                 ))}
               </ul>

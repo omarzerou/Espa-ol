@@ -21,7 +21,7 @@ export default async function MediaPage({ params, searchParams }: PageProps<"/[l
 
   return (
     <>
-      <Link href={`/${lang}/admin/content`} className="text-[13.5px] text-rose-700 hover:underline">← {copy.backToContent}</Link>
+      <Link href={`/${lang}/admin/content`} className="text-[13.5px] text-rose-700 hover:underline"><span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {copy.backToContent}</Link>
       <PageHeader title={copy.media}>
         <span className="rounded-full bg-white px-3 py-1.5 text-[13px] text-muted ring-1 ring-rose-100 tabular-nums">{formatBytes(total)} / 1 GB</span>
       </PageHeader>
