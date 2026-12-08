@@ -1,0 +1,161 @@
+{
+  "meta": {
+    "title": "Aprende español fácil",
+    "description": "Vídeos ordenados por nivel y clases en directo con profesor, todo explicado en árabe."
+  },
+  "nav": {
+    "levels": "Niveles",
+    "plans": "Planes",
+    "howItWorks": "Cómo funciona",
+    "login": "Entrar",
+    "register": "Regístrate",
+    "faq": "Preguntas"
+  },
+  "hero": {
+    "badge": "Español explicado en árabe",
+    "title": "Aprende español fácil, en tu idioma",
+    "subtitle": "Vídeos ordenados de A1 a C2 y clases en directo con profesor. Aprende desde tu móvil, estés donde estés.",
+    "ctaPrimary": "Regístrate ahora",
+    "ctaSecondary": "Háblanos por WhatsApp",
+    "points": [
+      "Vídeos en orden",
+      "Clases en directo con profesora",
+      "Certificado al terminar el nivel"
+    ],
+    "titleStart": "Aprende español",
+    "titleHighlight": "fácil",
+    "titleEnd": "y en tu idioma"
+  },
+  "reviews": {
+    "title": "Lo que dicen nuestras alumnas",
+    "subtitle": "Opiniones reales de alumnas del curso A1 (traducidas del árabe).",
+    "author": "Alumna de nivel A1",
+    "prev": "Opinión anterior",
+    "next": "Opinión siguiente",
+    "label": "Opiniones de alumnas",
+    "pause": "Pausar",
+    "play": "Reanudar",
+    "rating": "Valoración 5 de 5",
+    "items": [
+      {
+        "text": "Gracias, profesora. Quería decirte ¡graaacias! La primera clase fue genial: la explicación clara y todo muy ordenado, alhamdulillah",
+        "dir": "ltr"
+      },
+      {
+        "text": "Me ha encantado el curso y estoy muy satisfecha con la organización, la forma de explicar y el ambiente de clase. Que Dios recompense a nuestra profesora por su esfuerzo",
+        "dir": "ltr"
+      },
+      {
+        "text": "Las clases son preciosas y la explicación está a la altura. He aprendido muchísimo aunque solo llevamos un mes. Gracias por tu explicación y por tu tiempo",
+        "dir": "ltr"
+      },
+      {
+        "text": "Sinceramente, he aprendido mucho este mes y sigo aprendiendo en cada clase. Me gusta mucho cómo explica y presenta las lecciones, la buena organización y el trato tan amable de la profesora.",
+        "dir": "ltr"
+      }
+    ]
+  },
+  "steps": {
+    "title": "Cómo funciona",
+    "items": [
+      {
+        "title": "Regístrate",
+        "text": "Crea tu cuenta en un minuto con tu email."
+      },
+      {
+        "title": "Háblanos por WhatsApp",
+        "text": "Vemos tu nivel y eliges el plan que quieras."
+      },
+      {
+        "title": "Empieza a aprender",
+        "text": "Los vídeos se van desbloqueando uno a uno y ves tu progreso."
+      }
+    ]
+  },
+  "levels": {
+    "title": "Niveles",
+    "subtitle": "Cada nivel tiene sus vídeos en orden. El siguiente se abre cuando terminas el anterior.",
+    "available": "Disponible",
+    "soon": "Próximamente",
+    "names": {
+      "A1": "Principiante",
+      "A2": "Básico",
+      "B1": "Intermedio",
+      "B2": "Intermedio alto",
+      "C1": "Avanzado",
+      "C2": "Maestría"
+    }
+  },
+  "plans": {
+    "title": "Planes",
+    "subtitle": "Suscripción mensual. Pagas por WhatsApp: tarjeta, transferencia o PayPal.",
+    "perMonth": "/ mes",
+    "priceSoon": "Precio próximamente",
+    "choose": "Elegir por WhatsApp",
+    "popular": "El más pedido",
+    "basic": {
+      "name": "Básico",
+      "features": [
+        "Todos los vídeos de tu nivel",
+        "Progreso y racha de días",
+        "Certificado al completar el nivel"
+      ]
+    },
+    "pro": {
+      "name": "Pro",
+      "features": [
+        "Todo lo del Básico",
+        "Clases en grupo en directo con profesor",
+        "Habla y practica con micrófono"
+      ]
+    }
+  },
+  "faq": {
+    "title": "¿Tienes alguna pregunta?",
+    "subtitle": "Aquí están las respuestas a las preguntas más frecuentes.",
+    "items": [
+      {
+        "q": "¿Necesito saber algo de español antes?",
+        "a": "No. Empezamos desde cero en el nivel A1, y si ya tienes base vemos tu nivel juntos por WhatsApp."
+      },
+      {
+        "q": "¿Las explicaciones son en árabe?",
+        "a": "Sí, todas las lecciones se explican en árabe de forma sencilla y clara."
+      },
+      {
+        "q": "¿Cómo se estudia?",
+        "a": "Ves vídeos en la plataforma que se van desbloqueando en orden. Con el plan Pro, además, asistes a clases en grupo en directo con la profesora."
+      },
+      {
+        "q": "¿Cuánto cuesta y cómo pago?",
+        "a": "Es una suscripción mensual. Se paga por WhatsApp con tarjeta, transferencia o PayPal."
+      },
+      {
+        "q": "¿Y si me pierdo una clase en directo?",
+        "a": "Te unes a la siguiente, y siempre puedes repasar los vídeos de la plataforma."
+      },
+      {
+        "q": "¿Recibo un certificado?",
+        "a": "Sí, recibes un certificado de la plataforma al completar cada nivel. No es el certificado oficial DELE."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Empieza hoy tu camino con el español",
+    "subtitle": "Regístrate o escríbenos por WhatsApp y te ayudamos a elegir tu nivel."
+  },
+  "register": {
+    "title": "El registro abre muy pronto",
+    "text": "Estamos preparando el registro. Mientras tanto, escríbenos por WhatsApp y te guardamos tu plaza.",
+    "back": "Volver al inicio"
+  },
+  "whatsapp": {
+    "message": "Hola, quiero saber más sobre las clases de español.",
+    "notConfigured": "Falta añadir el número de WhatsApp",
+    "floating": "Contáctanos"
+  },
+  "footer": {
+    "rights": "Todos los derechos reservados",
+    "sections": "Secciones"
+  }
+}

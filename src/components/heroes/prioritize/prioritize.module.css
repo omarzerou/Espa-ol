@@ -1,0 +1,181 @@
+/* Prioritize hero: panel surface, frosted folders and all motion. Colours are the "Rosa" palette tokens. */
+
+.root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Gentle spring with ~5% overshoot for the corner widgets. */
+  --ease-spring: linear(0, 0.18 5%, 0.58 14%, 0.9 25%, 1.03 35%, 1.05 43%, 1.025 55%, 0.998 70%, 1);
+  --dir: 1;
+}
+
+:global([dir="rtl"]) .root {
+  --dir: -1;
+}
+
+/* ---------- Panel ---------- */
+
+.panel {
+  background: #faf8f9;
+  border: 1px solid rgb(31 26 29 / 0.075);
+  border-radius: 30px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+/* Fine dot grid, faded behind the copy so the headline breathes. */
+.dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgb(31 26 29 / 0.17) 0.9px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 34% 40% at 50% 50%, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.75) 70%, #000 100%);
+  pointer-events: none;
+}
+
+/* ---------- Typography ---------- */
+
+.headline {
+  font-size: clamp(52px, 4.45vw, 64px);
+}
+
+.headlineLatin {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  line-height: 1.06;
+  letter-spacing: -0.038em;
+}
+
+.headlineArabic {
+  font-family: var(--font-plex-arabic), system-ui, sans-serif;
+  font-size: clamp(48px, 4.1vw, 60px);
+  line-height: 1.32;
+  letter-spacing: 0;
+}
+
+/* ---------- Glass folders ---------- */
+
+.glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(244 241 243 / 0.62), rgb(236 232 235 / 0.5));
+  /* The blur itself lives on the element as Tailwind utilities (the CSS-module pipeline drops it). */
+}
+
+.glassShadow,
+.glassShadowHover {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.glassShadowHover {
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+/* ---------- Widget layers ---------- */
+
+.slot {
+  /* Clicks fall through the empty parts of a slot; the widget itself still receives hover. */
+  pointer-events: none;
+}
+
+.parallax {
+  transform: translate3d(calc(var(--px, 0) * var(--depth) * -1px), calc(var(--py, 0) * var(--depth) * -1px), 0);
+}
+
+/* Shorter viewports (e.g. 1280x800): shrink the widgets towards their own corners so the copy keeps
+   its breathing room. zoom (unlike scale) also shrinks the slot box, so the insets stay anchored. */
+@media (max-height: 840px) {
+  .parallax {
+    zoom: 0.86;
+  }
+}
+
+.lift {
+  pointer-events: auto;
+  rotate: calc(var(--tilt) * var(--dir));
+  transition: translate 0.35s var(--ease-out);
+}
+
+.lift:hover {
+  translate: 0 -2px;
+}
+
+.lift:hover .glassShadowHover {
+  opacity: 1;
+}
+
+.tileShadow {
+  box-shadow:
+    0 1px 1px rgb(84 32 56 / 0.05),
+    0 4px 12px -4px rgb(84 32 56 / 0.14),
+    inset 0 -1px 0 rgb(31 26 29 / 0.04);
+}
+
+.note {
+  background: linear-gradient(165deg, #fff0f5 0%, #ffe8f0 55%, #ffdfeb 100%);
+  box-shadow:
+    0 1px 1px rgb(94 22 49 / 0.06),
+    0 10px 22px -10px rgb(94 22 49 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.7);
+}
+
+.progressFill {
+  background: linear-gradient(90deg, #f07aa3, #d6336c);
+}
+
+:global([dir="rtl"]) .progressFill {
+  background: linear-gradient(270deg, #f07aa3, #d6336c);
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.9s var(--ease-out) var(--d, 0ms) backwards;
+  }
+
+  .slot {
+    animation: widget-in 1.15s var(--ease-spring) var(--d, 0ms) backwards;
+  }
+
+  .parallax {
+    will-change: transform;
+  }
+
+  .float {
+    animation: float var(--float-s, 8s) ease-in-out var(--float-phase, 0s) infinite;
+  }
+
+  [data-paused] .float {
+    animation-play-state: paused;
+  }
+}
+
+/* Only "from" frames: the end state must be "filter: none" / "opacity: 1" so the glass keeps its
+   backdrop (a lingering filter or opacity would isolate it and kill the blur). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(8px);
+  }
+}
+
+@keyframes widget-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--from-x) * var(--dir) * 40px) calc(var(--from-y) * 40px);
+    scale: 0.96;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
