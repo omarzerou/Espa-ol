@@ -33,7 +33,9 @@ export default async function AdminUsersPage({ params, searchParams }: PageProps
 
   return (
     <>
-      <PageHeader title={copy.users.title} />
+      <PageHeader title={copy.users.title}>
+        <Link href={`/${lang}/admin/users/new`} className={BUTTON_SMALL}>+ {copy.users.create}</Link>
+      </PageHeader>
       <form method="get" className="mb-5 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
         <input
           type="search"

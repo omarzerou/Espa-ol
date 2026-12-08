@@ -205,3 +205,82 @@ export async function saveSettings(formData: FormData) {
   revalidatePath(`/${lang}`, "layout");
   finish(lang, returnTo, !error);
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MIN_PASSWORD = 8;
+const MAX_PASSWORD = 72;
+
+function validPassword(password: string): boolean {
+  return password.length >= MIN_PASSWORD && password.length <= MAX_PASSWORD;
+}
+
+// Creates an account for someone who wrote on WhatsApp: email already confirmed, so she can log
+// in at once. Only student or teacher; the superadmin role is never created from the app.
+export async function createAccount(formData: FormData) {
+  const { lang, ctx, supabase } = await begin(formData);
+  const newPage = `/${lang}/admin/users/new`;
+  const fullName = str(formData, "fullName").slice(0, 120);
+  const email = str(formData, "email").toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const role = oneOf(str(formData, "role"), ["student", "teacher"] as const);
+  const level = oneOf(str(formData, "level"), LEVEL_CODES);
+  const teacherRaw = str(formData, "teacherId");
+  const plan = str(formData, "plan") === "" ? null : oneOf(str(formData, "plan"), PLANS);
+  const months = Number.parseInt(str(formData, "months") || "1", 10);
+  const startRaw = str(formData, "startsAt");
+  const teacherOk = teacherRaw === "" || UUID_RE.test(teacherRaw);
+  const planOk = plan === null || (DATE_RE.test(startRaw) && months >= 1 && months <= MAX_MONTHS);
+  if (!fullName || !EMAIL_RE.test(email) || !validPassword(password) || !role || !level || !teacherOk || !planOk) {
+    redirect(`${newPage}?status=error`);
+  }
+
+  const { data, error } = await createAdminClient().auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { full_name: fullName, locale: lang },
+  });
+  if (error || !data.user) {
+    redirect(`${newPage}?status=${error?.code === "email_exists" ? "exists" : "error"}`);
+  }
+  const userId = data.user.id;
+
+  // The database trigger created a student profile; set the rest as the superadmin (RLS applies).
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({ role, level, teacher_id: role === "student" && teacherRaw ? teacherRaw : null })
+    .eq("id", userId);
+  let planError: unknown = null;
+  if (role === "student" && plan) {
+    const startsAt = new Date(`${startRaw}T00:00:00Z`);
+    const effectiveStart = startRaw === new Date().toISOString().slice(0, 10) ? new Date() : startsAt;
+    ({ error: planError } = await supabase.from("subscriptions").insert({
+      student_id: userId,
+      plan,
+      starts_at: effectiveStart.toISOString(),
+      expires_at: addMonths(startsAt, months).toISOString(),
+      activated_by: ctx.userId,
+    }));
+  }
+  await logActivity({ action: "admin_account_created", userId: ctx.userId, email: ctx.email, meta: { target: userId, role, plan } });
+  revalidatePath(`/${lang}/admin`, "layout");
+  redirect(`/${lang}/admin/users/${userId}?status=${profileError || planError ? "error" : "saved"}`);
+}
+
+// Sets a new password for someone who forgot hers (the superadmin tells it to her by WhatsApp).
+// All her open sessions are closed.
+export async function setAccountPassword(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  const password = String(formData.get("password") ?? "");
+  if (!userId || userId === ctx.userId || !validPassword(password)) finish(lang, returnTo, false);
+
+  // Only accounts the superadmin can see (RLS) and never another superadmin.
+  const { data: target } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
+  if (!target || target.role === "superadmin") finish(lang, returnTo, false);
+
+  const { error } = await createAdminClient().auth.admin.updateUserById(userId, { password });
+  if (!error) await supabase.rpc("admin_revoke_user_sessions", { target_user: userId });
+  await logActivity({ action: "admin_password_set", userId: ctx.userId, email: ctx.email, meta: { target: userId } });
+  finish(lang, returnTo, !error);
+}

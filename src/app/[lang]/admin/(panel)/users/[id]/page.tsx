@@ -4,7 +4,8 @@ import { Badge, FormContext, PageHeader, SectionTitle, StatusBanner, AccessBadge
 import { BUTTON_DANGER, BUTTON_GHOST, BUTTON_SMALL, CARD, SELECT } from "@/components/ui/styles";
 import { isLocale } from "@/i18n/config";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
-import { activatePlan, assignTeacher, renewPlan, setBlocked, updateLevel, updateRole } from "@/lib/admin/actions";
+import { activatePlan, assignTeacher, renewPlan, setAccountPassword, setBlocked, updateLevel, updateRole } from "@/lib/admin/actions";
+import { PasswordField } from "@/components/admin/password-field";
 import { getPerson, listPayments, listPeople } from "@/lib/admin/queries";
 import { requireSuperadmin } from "@/lib/auth/dal";
 import { LEVEL_CODES } from "@/lib/auth/types";
@@ -96,6 +97,21 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
                   <button type="submit" className={BUTTON_GHOST}>{copy.common.save}</button>
                 </form>
               </>
+            ) : null}
+
+            {!isSelf && person.role !== "superadmin" ? (
+              <form action={setAccountPassword} className="space-y-2 border-t border-rose-100 pt-4">
+                <FormContext lang={lang} back={back} />
+                <input type="hidden" name="userId" value={person.id} />
+                <PasswordField
+                  label={copy.users.resetPassword}
+                  hint={copy.users.resetHint}
+                  generateLabel={copy.users.generate}
+                  copyLabel={copy.users.copy}
+                  copiedLabel={copy.users.copied}
+                />
+                <button type="submit" className={BUTTON_GHOST}>{copy.users.setPassword}</button>
+              </form>
             ) : null}
 
             {!isSelf ? (
