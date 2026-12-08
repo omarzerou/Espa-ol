@@ -1,43 +1,43 @@
-import { Suspense } from "react";
-import { notFound, redirect } from "next/navigation";
-import { AppShell } from "@/components/app-shell/app-shell";
-import base from "@/components/sections/how-it-works/how.module.css";
-import { CARD } from "@/components/ui/styles";
-import { isLocale, type Locale } from "@/i18n/config";
-import { ACCESS_COPY } from "@/i18n/app/access-copy";
-import { homePathFor, requireUser } from "@/lib/auth/dal";
+import { notFound } from "next/navigation";
+import { AccessBadge, EmptyState, PageHeader } from "@/components/admin/ui";
+import { isLocale } from "@/i18n/config";
+import { TEACHER_COPY } from "@/i18n/app/teacher-copy";
+import { listMyStudents, requireTeacher } from "@/lib/teacher/queries";
 
 // Per-user data read on every request: navigations here may wait for the server.
 export const instant = false;
 
-// Placeholder for the teacher panel (phase 2). Already protected by role.
-export default async function TeacherPage({ params }: PageProps<"/[lang]/teacher">) {
+export default async function TeacherStudentsPage({ params }: PageProps<"/[lang]/teacher">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  return (
-    <Suspense fallback={<div className="min-h-dvh bg-canvas" />}>
-      <TeacherHome lang={lang} />
-    </Suspense>
-  );
-}
+  const copy = TEACHER_COPY[lang].students;
+  const ctx = await requireTeacher(lang);
+  const students = await listMyStudents(ctx);
 
-async function TeacherHome({ lang }: { lang: Locale }) {
-  const ctx = await requireUser(lang);
-  if (ctx.profile.role !== "teacher") redirect(homePathFor(lang, ctx.profile.role));
-  const copy = ACCESS_COPY[lang].teacher;
   return (
-    <AppShell
-      lang={lang}
-      area={copy.area}
-      userName={ctx.profile.full_name || ctx.email}
-      nav={[{ href: `/${lang}/teacher`, label: ACCESS_COPY[lang].navHome, icon: "home", exact: true }]}
-    >
-      <div className={`${base.root} mx-auto max-w-2xl py-10`}>
-        <section className={CARD}>
-          <h1 className={`${base.display} text-[30px]`}>{copy.title}</h1>
-          <p className="mt-3 text-muted">{copy.text}</p>
-        </section>
-      </div>
-    </AppShell>
+    <>
+      <PageHeader title={copy.title} />
+      {students.length === 0 ? (
+        <EmptyState>{copy.empty}</EmptyState>
+      ) : (
+        <ul className="divide-y divide-rose-100 rounded-3xl bg-white ring-1 ring-rose-100">
+          {students.map((s) => (
+            <li key={s.id} className="grid gap-1.5 px-5 py-4 md:grid-cols-[1.6fr_1fr_1fr] md:items-center md:gap-4">
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-ink">{s.full_name || "—"}</span>
+                <span className="block truncate text-[13px] text-subtle" dir="ltr">{s.email}</span>
+              </span>
+              <span className="flex items-center gap-2 text-[13px] text-muted">
+                <span dir="ltr">{s.level}</span>
+                <AccessBadge lang={lang} access={s.access} />
+              </span>
+              <span className="text-[13px] text-muted">
+                <span className="font-semibold text-rose-900 tabular-nums">{s.lessonsDone}</span> {copy.lessons}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }

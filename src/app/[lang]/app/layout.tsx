@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { isLocale, type Locale } from "@/i18n/config";
 import { ACCESS_COPY } from "@/i18n/app/access-copy";
+import { STUDENT_COPY } from "@/i18n/app/student-copy";
 import { requireUser } from "@/lib/auth/dal";
 
 // Per-user data read on every request: navigations here may wait for the server.
 export const instant = false;
 
-// Student area. Phase 2 adds lessons and live classes to this navigation.
+// Student area: home (plan status), lessons and live classes.
 export default async function StudentLayout({ children, params }: LayoutProps<"/[lang]/app">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -22,12 +23,17 @@ export default async function StudentLayout({ children, params }: LayoutProps<"/
 async function StudentShell({ lang, children }: { lang: Locale; children: React.ReactNode }) {
   const ctx = await requireUser(lang);
   const copy = ACCESS_COPY[lang];
+  const nav = STUDENT_COPY[lang].nav;
   return (
     <AppShell
       lang={lang}
       area={copy.area}
       userName={ctx.profile.full_name || ctx.email}
-      nav={[{ href: `/${lang}/app`, label: copy.navHome, icon: "home", exact: true }]}
+      nav={[
+        { href: `/${lang}/app`, label: nav.home, icon: "home", exact: true },
+        { href: `/${lang}/app/lessons`, label: nav.lessons, icon: "book" },
+        { href: `/${lang}/app/live`, label: nav.live, icon: "live" },
+      ]}
     >
       {children}
     </AppShell>

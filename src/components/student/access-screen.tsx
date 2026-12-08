@@ -63,7 +63,6 @@ export function AccessScreen({ lang, name, access, whatsappNumber }: AccessScree
               <div>{whatsapp(copy.whatsappRenew)}</div>
             </div>
           ) : null}
-          <p className="mt-6 border-t border-rose-100 pt-5 text-[14.5px] text-subtle">{copy.active.lessonsSoon}</p>
         </section>
       ) : null}
     </div>
