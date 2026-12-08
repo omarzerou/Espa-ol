@@ -14,17 +14,17 @@ export interface Access {
   expiringSoon: boolean;
 }
 
-// Works out a student's access from their subscriptions. Pro wins over Basic when both are active.
+// Works out a student's access from their subscriptions.
 export function computeAccess(subscriptions: readonly Subscription[], now = new Date()): Access {
   const time = now.getTime();
   const active = subscriptions
     .filter((s) => Date.parse(s.starts_at) <= time && Date.parse(s.expires_at) > time)
-    .sort((a, b) => Number(b.plan === "pro") - Number(a.plan === "pro") || Date.parse(b.expires_at) - Date.parse(a.expires_at));
+    .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
 
+  // The most recently started plan wins (same rule as active_plan() in the database).
   const current = active[0];
   if (current) {
-    // Access lasts until the latest end date among the active plans.
-    const end = Math.max(...active.map((s) => Date.parse(s.expires_at)));
+    const end = Date.parse(current.expires_at);
     const daysLeft = Math.ceil((end - time) / DAY_MS);
     return {
       status: "active",

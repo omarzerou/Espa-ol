@@ -4,7 +4,7 @@ import { Badge, FormContext, PageHeader, SectionTitle, StatusBanner, AccessBadge
 import { BUTTON_DANGER, BUTTON_GHOST, BUTTON_SMALL, CARD, SELECT } from "@/components/ui/styles";
 import { isLocale } from "@/i18n/config";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
-import { activatePlan, assignTeacher, renewPlan, setAccountPassword, setBlocked, updateLevel, updateRole } from "@/lib/admin/actions";
+import { activatePlan, assignTeacher, removePlan, renewPlan, setAccountPassword, setBlocked, updateLevel, updateRole } from "@/lib/admin/actions";
 import { PasswordField } from "@/components/admin/password-field";
 import { getPerson, listPayments, listPeople } from "@/lib/admin/queries";
 import { requireSuperadmin } from "@/lib/auth/dal";
@@ -149,7 +149,17 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
                 <button type="submit" name="plan" value="basic" className={BUTTON_SMALL}>{copy.users.activateBasic}</button>
                 <button type="submit" name="plan" value="pro" className={BUTTON_SMALL}>{copy.users.activatePro}</button>
               </div>
+              <p className="text-[12.5px] text-subtle">{copy.users.changeHint}</p>
             </form>
+
+            {person.access.status === "active" ? (
+              <form action={removePlan} className="mt-4 border-t border-rose-100 pt-4">
+                <FormContext lang={lang} back={back} />
+                <input type="hidden" name="userId" value={person.id} />
+                <button type="submit" className={BUTTON_DANGER}>{copy.users.removePlan}</button>
+                <p className="mt-2 text-[12.5px] text-subtle">{copy.users.removePlanHint}</p>
+              </form>
+            ) : null}
 
             {person.subscriptions.length > 0 ? (
               <form action={renewPlan} className="mt-4 border-t border-rose-100 pt-4">

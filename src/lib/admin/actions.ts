@@ -100,6 +100,24 @@ export async function setBlocked(formData: FormData) {
   finish(lang, returnTo, !error);
 }
 
+// A new plan replaces the old one from its start date: plans that would still run after it are
+// cut there, and plans that had not started yet are removed. History is kept.
+async function endPlansFrom(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, from: Date) {
+  const fromIso = from.toISOString();
+  const { error: cutError } = await supabase
+    .from("subscriptions")
+    .update({ expires_at: fromIso })
+    .eq("student_id", userId)
+    .lt("starts_at", fromIso)
+    .gt("expires_at", fromIso);
+  const { error: dropError } = await supabase
+    .from("subscriptions")
+    .delete()
+    .eq("student_id", userId)
+    .gte("starts_at", fromIso);
+  return cutError ?? dropError;
+}
+
 export async function activatePlan(formData: FormData) {
   const { lang, ctx, returnTo, supabase } = await begin(formData);
   const userId = targetId(formData);
@@ -111,6 +129,8 @@ export async function activatePlan(formData: FormData) {
   const startsAt = new Date(`${startRaw}T00:00:00Z`);
   // Starting today means starting now, so access opens immediately.
   const effectiveStart = startRaw === new Date().toISOString().slice(0, 10) ? new Date() : startsAt;
+  const endError = await endPlansFrom(supabase, userId, effectiveStart);
+  if (endError) finish(lang, returnTo, false);
   const { error } = await supabase.from("subscriptions").insert({
     student_id: userId,
     plan,
@@ -147,6 +167,16 @@ export async function renewPlan(formData: FormData) {
     notes: "renewal",
   });
   await logActivity({ action: "admin_plan_renewed", userId: ctx.userId, email: ctx.email, meta: { target: userId, plan: latest.plan } });
+  finish(lang, returnTo, !error);
+}
+
+// Ends the current plan now (stopped paying). Progress is kept; access stops at once.
+export async function removePlan(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  if (!userId) finish(lang, returnTo, false);
+  const error = await endPlansFrom(supabase, userId, new Date());
+  await logActivity({ action: "admin_plan_removed", userId: ctx.userId, email: ctx.email, meta: { target: userId } });
   finish(lang, returnTo, !error);
 }
 
