@@ -13,6 +13,7 @@ export interface Profile {
   locale: "ar" | "es";
   blocked: boolean;
   created_at: string;
+  avatar: string | null;
 }
 
 export interface Subscription {

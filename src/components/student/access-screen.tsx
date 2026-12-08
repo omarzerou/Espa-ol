@@ -70,7 +70,7 @@ export function AccessScreen({ lang, name, access, whatsappNumber }: AccessScree
 }
 
 // Arabic has a dual ("two days"), so 1 and 2 get their own sentences.
-function expiryWarning(copy: AccessCopy, days: number): string {
+export function expiryWarning(copy: AccessCopy, days: number): string {
   if (days <= 1) return copy.active.soonOne;
   if (days === 2) return copy.active.soonTwo;
   return copy.active.soon.replace("{days}", String(days));

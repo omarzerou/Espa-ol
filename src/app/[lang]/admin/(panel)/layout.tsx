@@ -38,7 +38,14 @@ async function AdminShell({ lang, children }: { lang: Locale; children: ReactNod
     { href: `${root}/settings`, label: copy.settings, icon: "settings" },
   ];
   return (
-    <AppShell lang={lang} area={ADMIN_COPY[lang].area} nav={nav} userName={ctx.profile.full_name || ctx.email}>
+    <AppShell
+      lang={lang}
+      area={ADMIN_COPY[lang].area}
+      nav={nav}
+      user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, avatar: ctx.profile.avatar }}
+      homeHref={root}
+      accountHref={`${root}/account`}
+    >
       <div className="mx-auto w-full max-w-5xl">{children}</div>
     </AppShell>
   );

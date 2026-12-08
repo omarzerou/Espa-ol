@@ -28,7 +28,9 @@ async function TeacherShell({ lang, children }: { lang: Locale; children: ReactN
     <AppShell
       lang={lang}
       area={copy.area}
-      userName={ctx.profile.full_name || ctx.email}
+      user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, avatar: ctx.profile.avatar }}
+      homeHref={`/${lang}/teacher`}
+      accountHref={`/${lang}/teacher/account`}
       nav={[
         { href: `/${lang}/teacher`, label: copy.nav.students, icon: "users", exact: true },
         { href: `/${lang}/teacher/live`, label: copy.nav.live, icon: "live" },

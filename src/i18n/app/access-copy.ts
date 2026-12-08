@@ -2,7 +2,7 @@ import type { Locale } from "@/i18n/config";
 
 // Texts of the student's access screen (what they see depending on their plan).
 const AR = {
-  area: "حسابي",
+  area: "فصلي",
   hello: "أهلاً",
   planNames: { basic: "الأساسية", pro: "برو" },
   none: {
@@ -36,7 +36,7 @@ const AR = {
 export type AccessCopy = typeof AR;
 
 const ES: AccessCopy = {
-  area: "Mi cuenta",
+  area: "Mi aula",
   hello: "Hola",
   planNames: { basic: "Básico", pro: "Pro" },
   none: {

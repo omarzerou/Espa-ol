@@ -28,7 +28,10 @@ async function StudentShell({ lang, children }: { lang: Locale; children: React.
     <AppShell
       lang={lang}
       area={copy.area}
-      userName={ctx.profile.full_name || ctx.email}
+      user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, avatar: ctx.profile.avatar }}
+      homeHref={`/${lang}/app`}
+      accountHref={`/${lang}/app/account`}
+      planHref={`/${lang}/app/account#plan`}
       nav={[
         { href: `/${lang}/app`, label: nav.home, icon: "home", exact: true },
         { href: `/${lang}/app/lessons`, label: nav.lessons, icon: "book" },

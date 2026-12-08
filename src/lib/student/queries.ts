@@ -26,11 +26,19 @@ export async function requireStudent(lang: Locale): Promise<StudentState> {
   return { ctx, access: computeAccess(data ?? []) };
 }
 
+export interface VocabItem {
+  es: string;
+  ar: string;
+  note?: string;
+}
+
 export interface LessonRow {
   id: string;
   level: LevelCode;
   sort: number;
   title: Partial<Record<Locale, string>>;
+  description: Partial<Record<Locale, string>>;
+  vocab: VocabItem[];
   video_url: string | null;
   done: boolean;
 }
@@ -38,11 +46,30 @@ export interface LessonRow {
 export async function listLessons(studentId: string, level: LevelCode): Promise<LessonRow[]> {
   const supabase = await createClient();
   const [lessons, progress] = await Promise.all([
-    supabase.from("lessons").select("id, level, sort, title, video_url").eq("level", level).order("sort"),
+    supabase.from("lessons").select("id, level, sort, title, description, vocab, video_url").eq("level", level).order("sort"),
     supabase.from("progress").select("lesson_id").eq("student_id", studentId),
   ]);
   const done = new Set((progress.data ?? []).map((p) => p.lesson_id as string));
-  return (lessons.data ?? []).map((l) => ({ ...(l as Omit<LessonRow, "done">), done: done.has(l.id as string) }));
+  return (lessons.data ?? []).map((l) => {
+    const row = l as Omit<LessonRow, "done">;
+    return { ...row, vocab: Array.isArray(row.vocab) ? row.vocab : [], done: done.has(row.id) };
+  });
+}
+
+/** First lesson not done yet (null when the level is complete). */
+export function nextLesson(lessons: readonly LessonRow[]): LessonRow | null {
+  return lessons.find((l) => !l.done) ?? null;
+}
+
+export async function getLessonNote(studentId: string, lessonId: string): Promise<string> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("lesson_notes")
+    .select("body")
+    .eq("student_id", studentId)
+    .eq("lesson_id", lessonId)
+    .maybeSingle<{ body: string }>();
+  return data?.body ?? "";
 }
 
 export interface LiveClassForStudent {

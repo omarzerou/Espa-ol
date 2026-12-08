@@ -25,7 +25,7 @@ export const getAuthContext = cache(async (): Promise<AuthContext | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, full_name, role, level, teacher_id, locale, blocked, created_at")
+    .select("id, email, full_name, role, level, teacher_id, locale, blocked, created_at, avatar")
     .eq("id", claims.sub)
     .single<Profile>();
   if (!profile) return null;
