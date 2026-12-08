@@ -1,0 +1,179 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Badge, FormContext, PageHeader, SectionTitle, StatusBanner, AccessBadge } from "@/components/admin/ui";
+import { BUTTON_DANGER, BUTTON_GHOST, BUTTON_SMALL, CARD, SELECT } from "@/components/ui/styles";
+import { isLocale } from "@/i18n/config";
+import { ADMIN_COPY } from "@/i18n/app/admin-copy";
+import { activatePlan, assignTeacher, renewPlan, setBlocked, updateLevel, updateRole } from "@/lib/admin/actions";
+import { getPerson, listPayments, listPeople } from "@/lib/admin/queries";
+import { requireSuperadmin } from "@/lib/auth/dal";
+import { LEVEL_CODES } from "@/lib/auth/types";
+import { formatDate, toDateInput } from "@/lib/format";
+import { PaymentForm } from "@/components/admin/payment-form";
+
+export default async function AdminUserPage({ params, searchParams }: PageProps<"/[lang]/admin/users/[id]">) {
+  const { lang, id } = await params;
+  if (!isLocale(lang)) notFound();
+  const copy = ADMIN_COPY[lang];
+  const { status } = await searchParams;
+  const ctx = await requireSuperadmin(lang);
+
+  const [person, people, payments] = await Promise.all([getPerson(lang, id), listPeople(lang), listPayments(lang, id)]);
+  if (!person) notFound();
+
+  const back = `/${lang}/admin/users/${person.id}`;
+  const teachers = people.filter((p) => p.role === "teacher");
+  const isSelf = person.id === ctx.userId;
+  const isStudent = person.role === "student";
+
+  return (
+    <>
+      <Link href={`/${lang}/admin/users`} className="text-[13.5px] text-rose-700 hover:underline">← {copy.common.back}</Link>
+      <PageHeader title={person.full_name || person.email}>
+        <span className="flex flex-wrap items-center gap-2">
+          <Badge tone="gray">{copy.common.roles[person.role]}</Badge>
+          {person.blocked ? <Badge tone="rose">{copy.common.blocked}</Badge> : null}
+          {isStudent ? <AccessBadge lang={lang} access={person.access} /> : null}
+        </span>
+      </PageHeader>
+      <StatusBanner lang={lang} status={status} />
+      <p className="-mt-3 mb-6 text-[13.5px] text-subtle">
+        <span dir="ltr">{person.email}</span> · {copy.users.joined} {formatDate(person.created_at, lang)}
+      </p>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className={CARD}>
+          <SectionTitle>{copy.users.profile}</SectionTitle>
+          <div className="space-y-4">
+            {person.role === "superadmin" ? (
+              <p className="text-[13.5px] text-subtle">{copy.users.superadminNote}</p>
+            ) : (
+              <form action={updateRole} className="flex items-end gap-2">
+                <FormContext lang={lang} back={back} />
+                <input type="hidden" name="userId" value={person.id} />
+                <label className="flex-1 text-[13px] text-muted">
+                  {copy.users.changeRole}
+                  <select name="role" defaultValue={person.role} className={`${SELECT} mt-1.5`}>
+                    <option value="student">{copy.common.roles.student}</option>
+                    <option value="teacher">{copy.common.roles.teacher}</option>
+                  </select>
+                </label>
+                <button type="submit" className={BUTTON_GHOST}>{copy.common.save}</button>
+              </form>
+            )}
+
+            {isStudent ? (
+              <>
+                <form action={assignTeacher} className="flex items-end gap-2">
+                  <FormContext lang={lang} back={back} />
+                  <input type="hidden" name="userId" value={person.id} />
+                  <label className="flex-1 text-[13px] text-muted">
+                    {copy.users.assignTeacher}
+                    <select name="teacherId" defaultValue={person.teacher_id ?? ""} className={`${SELECT} mt-1.5`}>
+                      <option value="">{copy.users.noTeacher}</option>
+                      {teachers.map((t) => (
+                        <option key={t.id} value={t.id}>{t.full_name || t.email}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="submit" className={BUTTON_GHOST}>{copy.common.save}</button>
+                </form>
+
+                <form action={updateLevel} className="flex items-end gap-2">
+                  <FormContext lang={lang} back={back} />
+                  <input type="hidden" name="userId" value={person.id} />
+                  <label className="flex-1 text-[13px] text-muted">
+                    {copy.common.level}
+                    <select name="level" defaultValue={person.level} className={`${SELECT} mt-1.5`} dir="ltr">
+                      {LEVEL_CODES.map((l) => (
+                        <option key={l} value={l}>{l}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="submit" className={BUTTON_GHOST}>{copy.common.save}</button>
+                </form>
+              </>
+            ) : null}
+
+            {!isSelf ? (
+              <form action={setBlocked} className="border-t border-rose-100 pt-4">
+                <FormContext lang={lang} back={back} />
+                <input type="hidden" name="userId" value={person.id} />
+                <input type="hidden" name="blocked" value={person.blocked ? "false" : "true"} />
+                <button type="submit" className={person.blocked ? BUTTON_GHOST : BUTTON_DANGER}>
+                  {person.blocked ? copy.users.unblock : copy.users.block}
+                </button>
+                {!person.blocked ? <p className="mt-2 text-[12.5px] text-subtle">{copy.users.blockHint}</p> : null}
+              </form>
+            ) : null}
+          </div>
+        </section>
+
+        {isStudent ? (
+          <section className={CARD}>
+            <SectionTitle>{copy.users.activate}</SectionTitle>
+            <form action={activatePlan} className="space-y-3">
+              <FormContext lang={lang} back={back} />
+              <input type="hidden" name="userId" value={person.id} />
+              <div className="grid grid-cols-2 gap-2">
+                <label className="text-[13px] text-muted">
+                  {copy.users.startDate}
+                  <input type="date" name="startsAt" defaultValue={toDateInput(new Date())} required className={`${SELECT} mt-1.5`} />
+                </label>
+                <label className="text-[13px] text-muted">
+                  {copy.users.months}
+                  <input type="number" name="months" min={1} max={12} defaultValue={1} required className={`${SELECT} mt-1.5`} />
+                </label>
+              </div>
+              {/* One click: the button pressed decides the plan. */}
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button type="submit" name="plan" value="basic" className={BUTTON_SMALL}>{copy.users.activateBasic}</button>
+                <button type="submit" name="plan" value="pro" className={BUTTON_SMALL}>{copy.users.activatePro}</button>
+              </div>
+            </form>
+
+            {person.subscriptions.length > 0 ? (
+              <form action={renewPlan} className="mt-4 border-t border-rose-100 pt-4">
+                <FormContext lang={lang} back={back} />
+                <input type="hidden" name="userId" value={person.id} />
+                <button type="submit" className={BUTTON_GHOST}>{copy.users.renew}</button>
+                <p className="mt-2 text-[12.5px] text-subtle">{copy.users.renewHint}</p>
+              </form>
+            ) : null}
+
+            <h3 className="mt-5 text-[14px] font-medium text-rose-900">{copy.users.history}</h3>
+            {person.subscriptions.length === 0 ? (
+              <p className="mt-2 text-[13.5px] text-subtle">{copy.users.noPlans}</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-rose-100 text-[13.5px]">
+                {person.subscriptions.map((s) => (
+                  <li key={s.id} className="flex justify-between gap-2 py-2">
+                    <span className="font-medium text-ink">{copy.common.plans[s.plan]}</span>
+                    <span className="text-muted">{formatDate(s.starts_at, lang)} → {formatDate(s.expires_at, lang)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
+
+        {isStudent ? (
+          <section className={`${CARD} lg:col-span-2`}>
+            <SectionTitle>{copy.users.payments}</SectionTitle>
+            <PaymentForm lang={lang} back={back} students={[person]} />
+            {payments.length > 0 ? (
+              <ul className="mt-5 divide-y divide-rose-100 text-[13.5px]">
+                {payments.map((p) => (
+                  <li key={p.id} className="flex flex-wrap justify-between gap-2 py-2">
+                    <span className="text-ink">{formatDate(p.paid_at, lang)} · {copy.common.methods[p.method]}</span>
+                    <span className="text-muted tabular-nums" dir="ltr">{p.amount !== null ? `${p.amount} ${p.currency}` : "—"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ) : null}
+      </div>
+    </>
+  );
+}

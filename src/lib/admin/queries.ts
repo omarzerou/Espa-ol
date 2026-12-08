@@ -1,0 +1,148 @@
+import "server-only";
+import type { Locale } from "@/i18n/config";
+import { computeAccess, type Access } from "@/lib/auth/access";
+import { requireSuperadmin } from "@/lib/auth/dal";
+import type { PaymentMethod, Profile, Subscription } from "@/lib/auth/types";
+import { createClient } from "@/lib/supabase/server";
+
+// Every read here runs as the signed-in superadmin, so RLS checks it a second time.
+
+export interface Person extends Profile {
+  access: Access;
+  subscriptions: Subscription[];
+}
+
+const PROFILE_COLUMNS = "id, email, full_name, role, level, teacher_id, locale, blocked, created_at";
+const SUBSCRIPTION_COLUMNS = "id, student_id, plan, starts_at, expires_at, notes";
+
+export async function listPeople(lang: Locale): Promise<Person[]> {
+  await requireSuperadmin(lang);
+  const supabase = await createClient();
+  const [profiles, subscriptions] = await Promise.all([
+    supabase.from("profiles").select(PROFILE_COLUMNS).order("created_at", { ascending: false }).returns<Profile[]>(),
+    supabase.from("subscriptions").select(SUBSCRIPTION_COLUMNS).returns<Subscription[]>(),
+  ]);
+  if (profiles.error) throw new Error(profiles.error.message);
+  const byStudent = new Map<string, Subscription[]>();
+  for (const sub of subscriptions.data ?? []) {
+    byStudent.set(sub.student_id, [...(byStudent.get(sub.student_id) ?? []), sub]);
+  }
+  return (profiles.data ?? []).map((profile) => {
+    const subs = byStudent.get(profile.id) ?? [];
+    return { ...profile, subscriptions: subs, access: computeAccess(subs) };
+  });
+}
+
+export async function getPerson(lang: Locale, id: string): Promise<Person | null> {
+  await requireSuperadmin(lang);
+  const supabase = await createClient();
+  const [profile, subscriptions] = await Promise.all([
+    supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", id).maybeSingle<Profile>(),
+    supabase
+      .from("subscriptions")
+      .select(SUBSCRIPTION_COLUMNS)
+      .eq("student_id", id)
+      .order("expires_at", { ascending: false })
+      .returns<Subscription[]>(),
+  ]);
+  if (!profile.data) return null;
+  const subs = subscriptions.data ?? [];
+  return { ...profile.data, subscriptions: subs, access: computeAccess(subs) };
+}
+
+export interface PaymentRow {
+  id: string;
+  student_id: string;
+  amount: number | null;
+  currency: string;
+  method: PaymentMethod;
+  paid_at: string;
+  note: string | null;
+}
+
+export async function listPayments(lang: Locale, studentId?: string): Promise<PaymentRow[]> {
+  await requireSuperadmin(lang);
+  const supabase = await createClient();
+  let query = supabase
+    .from("payments")
+    .select("id, student_id, amount, currency, method, paid_at, note")
+    .order("paid_at", { ascending: false })
+    .limit(100);
+  if (studentId) query = query.eq("student_id", studentId);
+  const { data } = await query.returns<PaymentRow[]>();
+  return data ?? [];
+}
+
+export interface LiveClassRow {
+  id: string;
+  teacher_id: string;
+  level: string;
+  title: string;
+  starts_at: string;
+  duration_min: number;
+  max_students: number;
+  meet_url: string | null;
+}
+
+export async function listLiveClasses(lang: Locale): Promise<LiveClassRow[]> {
+  await requireSuperadmin(lang);
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("live_classes")
+    .select("id, teacher_id, level, title, starts_at, duration_min, max_students, meet_url")
+    .order("starts_at", { ascending: false })
+    .limit(100)
+    .returns<LiveClassRow[]>();
+  return data ?? [];
+}
+
+export interface ActivityRow {
+  id: number;
+  user_id: string | null;
+  email: string | null;
+  action: string;
+  ip: string | null;
+  user_agent: string | null;
+  created_at: string;
+}
+
+export async function listActivity(lang: Locale, onlyFailed: boolean): Promise<ActivityRow[]> {
+  await requireSuperadmin(lang);
+  const supabase = await createClient();
+  let query = supabase
+    .from("activity_log")
+    .select("id, user_id, email, action, ip, user_agent, created_at")
+    .order("created_at", { ascending: false })
+    .limit(onlyFailed ? 50 : 100);
+  query = onlyFailed ? query.in("action", ["login_failed", "login_throttled"]) : query;
+  const { data } = await query.returns<ActivityRow[]>();
+  return data ?? [];
+}
+
+export interface SessionRow {
+  session_id: string;
+  user_id: string;
+  email: string;
+  full_name: string;
+  role: Profile["role"];
+  created_at: string;
+  refreshed_at: string | null;
+  user_agent: string | null;
+  ip: string | null;
+  aal: string | null;
+}
+
+export async function listSessions(lang: Locale): Promise<SessionRow[]> {
+  await requireSuperadmin(lang);
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_list_sessions");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as SessionRow[];
+}
+
+export async function getSetting(lang: Locale, key: string): Promise<string> {
+  await requireSuperadmin(lang);
+  const supabase = await createClient();
+  const { data } = await supabase.from("app_settings").select("value").eq("key", key).maybeSingle();
+  return data?.value ?? "";
+}

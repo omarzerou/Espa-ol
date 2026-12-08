@@ -1,0 +1,207 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
+import { addMonths, renewalWindow } from "@/lib/auth/access";
+import { requireSuperadmin } from "@/lib/auth/dal";
+import { logActivity } from "@/lib/auth/security";
+import { LEVEL_CODES, PAYMENT_METHODS, PLANS, type Subscription } from "@/lib/auth/types";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+
+// Superadmin mutations. Each one checks the role + MFA on the server, validates its input,
+// writes as the signed-in user (RLS checks again) and records the action in the security log.
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_MONTHS = 12;
+const PERMANENT_BAN = "876000h"; // ~100 years
+
+function str(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function oneOf<T extends string>(value: string, allowed: readonly T[]): T | null {
+  return (allowed as readonly string[]).includes(value) ? (value as T) : null;
+}
+
+async function begin(formData: FormData) {
+  const rawLang = str(formData, "lang");
+  const lang: Locale = isLocale(rawLang) ? rawLang : DEFAULT_LOCALE;
+  const ctx = await requireSuperadmin(lang);
+  const back = str(formData, "back");
+  const returnTo = back.startsWith(`/${lang}/admin`) && !back.includes("//") ? back : `/${lang}/admin`;
+  return { lang, ctx, returnTo, supabase: await createClient() };
+}
+
+function finish(lang: Locale, returnTo: string, ok: boolean): never {
+  revalidatePath(`/${lang}/admin`, "layout");
+  const [path] = returnTo.split("?");
+  redirect(`${path}?status=${ok ? "saved" : "error"}`);
+}
+
+function targetId(formData: FormData): string | null {
+  const id = str(formData, "userId");
+  return UUID_RE.test(id) ? id : null;
+}
+
+export async function updateRole(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  const role = oneOf(str(formData, "role"), ["student", "teacher"] as const);
+  if (!userId || !role || userId === ctx.userId) finish(lang, returnTo, false);
+
+  const { error } = await supabase.from("profiles").update({ role }).eq("id", userId);
+  if (!error && role === "student") {
+    // A former teacher keeps no students.
+    await supabase.from("profiles").update({ teacher_id: null }).eq("teacher_id", userId);
+  }
+  await logActivity({ action: "admin_role_changed", userId: ctx.userId, email: ctx.email, meta: { target: userId, role } });
+  finish(lang, returnTo, !error);
+}
+
+export async function assignTeacher(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  const teacherRaw = str(formData, "teacherId");
+  const teacherId = teacherRaw === "" ? null : UUID_RE.test(teacherRaw) ? teacherRaw : undefined;
+  if (!userId || teacherId === undefined) finish(lang, returnTo, false);
+
+  const { error } = await supabase.from("profiles").update({ teacher_id: teacherId }).eq("id", userId);
+  await logActivity({ action: "admin_teacher_assigned", userId: ctx.userId, email: ctx.email, meta: { target: userId, teacherId } });
+  finish(lang, returnTo, !error);
+}
+
+export async function updateLevel(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  const level = oneOf(str(formData, "level"), LEVEL_CODES);
+  if (!userId || !level) finish(lang, returnTo, false);
+
+  const { error } = await supabase.from("profiles").update({ level }).eq("id", userId);
+  await logActivity({ action: "admin_level_changed", userId: ctx.userId, email: ctx.email, meta: { target: userId, level } });
+  finish(lang, returnTo, !error);
+}
+
+export async function setBlocked(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  const blocked = str(formData, "blocked") === "true";
+  if (!userId || userId === ctx.userId) finish(lang, returnTo, false);
+
+  const { error } = await supabase.from("profiles").update({ blocked }).eq("id", userId);
+  if (!error) {
+    // Blocking also bans the auth account and closes every open session.
+    await createAdminClient().auth.admin.updateUserById(userId, { ban_duration: blocked ? PERMANENT_BAN : "none" });
+    if (blocked) await supabase.rpc("admin_revoke_user_sessions", { target_user: userId });
+  }
+  await logActivity({ action: blocked ? "admin_user_blocked" : "admin_user_unblocked", userId: ctx.userId, email: ctx.email, meta: { target: userId } });
+  finish(lang, returnTo, !error);
+}
+
+export async function activatePlan(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  const plan = oneOf(str(formData, "plan"), PLANS);
+  const startRaw = str(formData, "startsAt");
+  const months = Number.parseInt(str(formData, "months") || "1", 10);
+  if (!userId || !plan || !DATE_RE.test(startRaw) || !(months >= 1 && months <= MAX_MONTHS)) finish(lang, returnTo, false);
+
+  const startsAt = new Date(`${startRaw}T00:00:00Z`);
+  // Starting today means starting now, so access opens immediately.
+  const effectiveStart = startRaw === new Date().toISOString().slice(0, 10) ? new Date() : startsAt;
+  const { error } = await supabase.from("subscriptions").insert({
+    student_id: userId,
+    plan,
+    starts_at: effectiveStart.toISOString(),
+    expires_at: addMonths(startsAt, months).toISOString(),
+    activated_by: ctx.userId,
+    notes: str(formData, "notes").slice(0, 300) || null,
+  });
+  await logActivity({ action: "admin_plan_activated", userId: ctx.userId, email: ctx.email, meta: { target: userId, plan, months, startsAt: startRaw } });
+  finish(lang, returnTo, !error);
+}
+
+export async function renewPlan(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  if (!userId) finish(lang, returnTo, false);
+
+  const { data: subs } = await supabase
+    .from("subscriptions")
+    .select("id, student_id, plan, starts_at, expires_at, notes")
+    .eq("student_id", userId)
+    .order("expires_at", { ascending: false })
+    .returns<Subscription[]>();
+  const latest = subs?.[0];
+  if (!latest) finish(lang, returnTo, false);
+
+  const window = renewalWindow(subs ?? [], 1);
+  const { error } = await supabase.from("subscriptions").insert({
+    student_id: userId,
+    plan: latest.plan,
+    starts_at: window.startsAt.toISOString(),
+    expires_at: window.expiresAt.toISOString(),
+    activated_by: ctx.userId,
+    notes: "renewal",
+  });
+  await logActivity({ action: "admin_plan_renewed", userId: ctx.userId, email: ctx.email, meta: { target: userId, plan: latest.plan } });
+  finish(lang, returnTo, !error);
+}
+
+export async function recordPayment(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const userId = targetId(formData);
+  const method = oneOf(str(formData, "method"), PAYMENT_METHODS);
+  const amountRaw = str(formData, "amount").replace(",", ".");
+  const amount = amountRaw === "" ? null : Number(amountRaw);
+  const currency = str(formData, "currency").toUpperCase() || "MAD";
+  const paidRaw = str(formData, "paidAt");
+  const amountOk = amount === null || (Number.isFinite(amount) && amount >= 0 && amount < 1_000_000);
+  if (!userId || !method || !amountOk || !/^[A-Z]{3}$/.test(currency) || !DATE_RE.test(paidRaw)) {
+    finish(lang, returnTo, false);
+  }
+
+  const { error } = await supabase.from("payments").insert({
+    student_id: userId,
+    amount,
+    currency,
+    method,
+    paid_at: new Date(`${paidRaw}T12:00:00Z`).toISOString(),
+    recorded_by: ctx.userId,
+    note: str(formData, "note").slice(0, 300) || null,
+  });
+  await logActivity({ action: "admin_payment_recorded", userId: ctx.userId, email: ctx.email, meta: { target: userId, method } });
+  finish(lang, returnTo, !error);
+}
+
+export async function revokeSession(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const sessionId = str(formData, "sessionId");
+  const userId = targetId(formData);
+  let error: unknown = null;
+  if (UUID_RE.test(sessionId)) {
+    ({ error } = await supabase.rpc("admin_revoke_session", { target_session: sessionId }));
+  } else if (userId) {
+    ({ error } = await supabase.rpc("admin_revoke_user_sessions", { target_user: userId }));
+  } else {
+    finish(lang, returnTo, false);
+  }
+  await logActivity({ action: "admin_session_revoked", userId: ctx.userId, email: ctx.email, meta: { sessionId, target: userId } });
+  finish(lang, returnTo, !error);
+}
+
+export async function saveSettings(formData: FormData) {
+  const { lang, ctx, returnTo, supabase } = await begin(formData);
+  const whatsapp = str(formData, "whatsapp").replace(/[\s+\-()]/g, "");
+  if (whatsapp !== "" && !/^\d{8,15}$/.test(whatsapp)) finish(lang, returnTo, false);
+
+  const { error } = await supabase
+    .from("app_settings")
+    .update({ value: whatsapp, updated_at: new Date().toISOString(), updated_by: ctx.userId })
+    .eq("key", "whatsapp_number");
+  await logActivity({ action: "admin_settings_saved", userId: ctx.userId, email: ctx.email });
+  revalidatePath(`/${lang}`, "layout");
+  finish(lang, returnTo, !error);
+}

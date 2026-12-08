@@ -5,14 +5,15 @@ interface WhatsappButtonProps {
   message: string;
   notConfiguredLabel: string;
   className?: string;
+  number?: string;
 }
 
 // Official WhatsApp look: brand green #25D366 with a white logo and white text, like WhatsApp's own "Chat" buttons.
 const WHATSAPP_STYLE =
   "group/wa relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-2xl border-b-4 border-whatsapp-dark bg-whatsapp font-extrabold text-white shadow-[0_10px_30px_-12px_rgb(37_211_102/0.8)] transition-[background-color,transform,box-shadow] hover:bg-[#20c05c] hover:shadow-[0_14px_34px_-12px_rgb(37_211_102/0.9)] active:translate-y-0.5 active:border-b-2 motion-reduce:transition-none [text-shadow:0_1px_1px_rgb(0_0_0/0.18)]";
 
-export function WhatsappButton({ label, message, notConfiguredLabel, className = "px-6 py-3" }: WhatsappButtonProps) {
-  const url = buildWhatsappUrl(message);
+export function WhatsappButton({ label, message, notConfiguredLabel, className = "px-6 py-3", number }: WhatsappButtonProps) {
+  const url = buildWhatsappUrl(message, number);
   const base = `${WHATSAPP_STYLE} ${className}`;
 
   // Until a number is configured the button looks the same but goes nowhere.

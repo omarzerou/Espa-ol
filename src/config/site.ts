@@ -10,10 +10,11 @@ export const SITE_CONFIG = {
   // Dominio donde se publicará la web.
   siteUrl: "https://profesara.com",
   // Número de WhatsApp en formato internacional, sin "+" ni espacios (ej: 212600000000).
-  whatsappNumber: "",
+  whatsappNumber: "", // PLACEHOLDER: pendiente del número real
 } as const;
 
-export function buildWhatsappUrl(message: string): string | null {
-  if (!SITE_CONFIG.whatsappNumber) return null;
-  return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+// `number` lets the app pass the number saved in Admin > Settings.
+export function buildWhatsappUrl(message: string, number: string = SITE_CONFIG.whatsappNumber): string | null {
+  if (!number) return null;
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

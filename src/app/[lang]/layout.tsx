@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Noto_Naskh_Arabic } from "next/font/google";
 import { HERO_FONT_VARIABLES } from "@/components/heroes/shared/fonts";
 import { FloatingWhatsapp } from "@/components/floating-whatsapp";
+import { HideOnAppRoutes } from "@/components/hide-on-app-routes";
 import { RevealObserver } from "@/components/reveal-observer";
 import { SITE_CONFIG } from "@/config/site";
 import { LOCALES, LOCALE_DIRECTION, isLocale } from "@/i18n/config";
@@ -41,12 +43,19 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html lang={lang} dir={LOCALE_DIRECTION[lang]} className={`${baloo.variable} ${HERO_FONT_VARIABLES} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
-        <RevealObserver />
-        <FloatingWhatsapp
-          label={dict.whatsapp.floating}
-          message={dict.whatsapp.message}
-          notConfiguredLabel={dict.whatsapp.notConfigured}
-        />
+        {/* Both read the URL, so they stream in after the static shell (Cache Components). */}
+        <Suspense fallback={null}>
+          <RevealObserver />
+        </Suspense>
+        <Suspense fallback={null}>
+        <HideOnAppRoutes>
+          <FloatingWhatsapp
+            label={dict.whatsapp.floating}
+            message={dict.whatsapp.message}
+            notConfiguredLabel={dict.whatsapp.notConfigured}
+          />
+        </HideOnAppRoutes>
+        </Suspense>
       </body>
     </html>
   );
