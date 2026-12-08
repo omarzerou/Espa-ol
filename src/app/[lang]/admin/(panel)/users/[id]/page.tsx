@@ -11,6 +11,9 @@ import { LEVEL_CODES } from "@/lib/auth/types";
 import { formatDate, toDateInput } from "@/lib/format";
 import { PaymentForm } from "@/components/admin/payment-form";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 export default async function AdminUserPage({ params, searchParams }: PageProps<"/[lang]/admin/users/[id]">) {
   const { lang, id } = await params;
   if (!isLocale(lang)) notFound();

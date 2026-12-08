@@ -8,6 +8,9 @@ import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import { listPayments, listPeople } from "@/lib/admin/queries";
 import { formatDate } from "@/lib/format";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 export default async function AdminPaymentsPage({ params, searchParams }: PageProps<"/[lang]/admin/payments">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

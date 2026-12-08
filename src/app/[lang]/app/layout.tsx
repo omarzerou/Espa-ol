@@ -5,6 +5,9 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { ACCESS_COPY } from "@/i18n/app/access-copy";
 import { requireUser } from "@/lib/auth/dal";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 // Student area. Phase 2 adds lessons and live classes to this navigation.
 export default async function StudentLayout({ children, params }: LayoutProps<"/[lang]/app">) {
   const { lang } = await params;

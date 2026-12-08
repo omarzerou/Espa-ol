@@ -6,6 +6,9 @@ import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import { saveSettings } from "@/lib/admin/actions";
 import { getSetting } from "@/lib/admin/queries";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 export default async function AdminSettingsPage({ params, searchParams }: PageProps<"/[lang]/admin/settings">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

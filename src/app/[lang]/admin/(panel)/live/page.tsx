@@ -5,6 +5,9 @@ import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import { listLiveClasses, listPeople } from "@/lib/admin/queries";
 import { formatDateTime } from "@/lib/format";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 export default async function AdminLivePage({ params }: PageProps<"/[lang]/admin/live">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

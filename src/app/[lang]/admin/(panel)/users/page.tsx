@@ -8,6 +8,9 @@ import { listPeople } from "@/lib/admin/queries";
 import { ROLES } from "@/lib/auth/types";
 import { formatDate } from "@/lib/format";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 const STATUSES = ["none", "active", "expired"] as const;
 
 export default async function AdminUsersPage({ params, searchParams }: PageProps<"/[lang]/admin/users">) {

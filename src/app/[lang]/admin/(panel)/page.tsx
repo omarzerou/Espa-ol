@@ -6,6 +6,9 @@ import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import { listPeople } from "@/lib/admin/queries";
 import { formatDate } from "@/lib/format";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 export default async function AdminOverviewPage({ params }: PageProps<"/[lang]/admin">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

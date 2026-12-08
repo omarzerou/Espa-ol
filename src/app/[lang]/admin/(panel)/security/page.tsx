@@ -7,6 +7,9 @@ import { revokeSession } from "@/lib/admin/actions";
 import { listActivity, listSessions, type ActivityRow } from "@/lib/admin/queries";
 import { formatDateTime } from "@/lib/format";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 // Short device label from a user agent ("Chrome · Android").
 function deviceOf(ua: string | null): string {
   if (!ua) return "—";

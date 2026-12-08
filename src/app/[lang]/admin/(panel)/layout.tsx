@@ -7,6 +7,9 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import { requireSuperadmin } from "@/lib/auth/dal";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // Everything under /[lang]/admin (except /mfa) sits behind this gate: superadmin role + MFA session.

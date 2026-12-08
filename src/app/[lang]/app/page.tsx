@@ -8,6 +8,9 @@ import type { Subscription } from "@/lib/auth/types";
 import { getWhatsappNumber } from "@/lib/settings";
 import { createClient } from "@/lib/supabase/server";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 export default async function StudentHomePage({ params }: PageProps<"/[lang]/app">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

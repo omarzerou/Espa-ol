@@ -7,6 +7,9 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { ACCESS_COPY } from "@/i18n/app/access-copy";
 import { homePathFor, requireUser } from "@/lib/auth/dal";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 // Placeholder for the teacher panel (phase 2). Already protected by role.
 export default async function TeacherPage({ params }: PageProps<"/[lang]/teacher">) {
   const { lang } = await params;

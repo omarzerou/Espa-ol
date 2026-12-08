@@ -5,6 +5,9 @@ import { isLocale } from "@/i18n/config";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import { listPeople } from "@/lib/admin/queries";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 export default async function AdminTeachersPage({ params }: PageProps<"/[lang]/admin/teachers">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();

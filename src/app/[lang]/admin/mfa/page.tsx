@@ -8,6 +8,9 @@ import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import { homePathFor, requireUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 
+// Per-user data read on every request: navigations here may wait for the server.
+export const instant = false;
+
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // Second step for the superadmin: the authenticator app code is required to open /admin.
