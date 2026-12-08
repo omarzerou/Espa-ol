@@ -1,0 +1,24 @@
+/* Background rhythm of the home page: only two tones, white and soft rose, strictly alternating,
+   so two neighbouring sections never melt into one block. The header keeps its warm canvas colour
+   and the footer matches it, framing the page.
+   Order: header canvas → hero white → rose → white → rose → white → rose → ticket white → footer canvas.
+   Some sections sit inside a fonts wrapper, hence "> div > section". */
+.tone > section,
+.tone > div > section {
+  transition: background-color 0.3s;
+}
+.blush > section,
+.blush > div > section {
+  background-color: #fdf1f5;
+}
+.white > section,
+.white > div > section {
+  background-color: #ffffff;
+}
+/* The hero's own stage (below its header) turns white; the header keeps the canvas colour. */
+.hero > div > main {
+  background-color: #ffffff;
+}
+.footer > footer {
+  background-color: var(--color-canvas);
+}

@@ -10,7 +10,8 @@ const FOLLOW_MAX = 10;
 /** Stagger between the stickers of one cluster bursting out. */
 const BURST_STAGGER_MS = 45;
 
-const clamp = (value: number) => Math.max(-FOLLOW_MAX, Math.min(FOLLOW_MAX, value));
+const clamp = (value: number) =>
+  Math.max(-FOLLOW_MAX, Math.min(FOLLOW_MAX, value));
 
 function follow(event: PointerEvent<HTMLSpanElement>) {
   const target = event.currentTarget;
@@ -21,9 +22,41 @@ function follow(event: PointerEvent<HTMLSpanElement>) {
   target.style.setProperty("--my", `${clamp(dy * FOLLOW)}px`);
 }
 
-function rest(event: PointerEvent<HTMLSpanElement>) {
-  event.currentTarget.style.removeProperty("--mx");
-  event.currentTarget.style.removeProperty("--my");
+/** How long a tapped letter keeps its stickers out on touch screens. */
+const TAP_HOLD_MS = 1800;
+const tapTimers = new WeakMap<HTMLElement, number>();
+
+function activate(letter: HTMLElement) {
+  letter.parentElement
+    ?.querySelectorAll<HTMLElement>("[data-active]")
+    .forEach((other) => other !== letter && delete other.dataset.active);
+  letter.dataset.active = "";
+}
+
+function deactivate(letter: HTMLElement) {
+  delete letter.dataset.active;
+  letter.style.removeProperty("--mx");
+  letter.style.removeProperty("--my");
+}
+
+// Mouse: the letter is active while hovered. Touch: a tap shows its stickers for a moment.
+function enter(event: PointerEvent<HTMLSpanElement>) {
+  if (event.pointerType === "mouse") activate(event.currentTarget);
+}
+
+function leave(event: PointerEvent<HTMLSpanElement>) {
+  if (event.pointerType === "mouse") deactivate(event.currentTarget);
+}
+
+function tap(event: PointerEvent<HTMLSpanElement>) {
+  if (event.pointerType === "mouse") return;
+  const letter = event.currentTarget;
+  window.clearTimeout(tapTimers.get(letter));
+  activate(letter);
+  tapTimers.set(
+    letter,
+    window.setTimeout(() => deactivate(letter), TAP_HOLD_MS),
+  );
 }
 
 interface WordLetterProps {
@@ -35,10 +68,22 @@ interface WordLetterProps {
 export function WordLetter({ letter, glyphRef }: WordLetterProps) {
   // Front sticker last in the DOM so it paints on top; it still bursts out first.
   const [hero, ...behind] = letter.cluster;
-  const ordered = [...behind.map((sticker, i) => ({ sticker, delay: (i + 1) * BURST_STAGGER_MS })), { sticker: hero, delay: 0 }];
+  const ordered = [
+    ...behind.map((sticker, i) => ({
+      sticker,
+      delay: (i + 1) * BURST_STAGGER_MS,
+    })),
+    { sticker: hero, delay: 0 },
+  ];
 
   return (
-    <span className={styles.letter} onPointerMove={follow} onPointerLeave={rest}>
+    <span
+      className={styles.letter}
+      onPointerMove={follow}
+      onPointerEnter={enter}
+      onPointerLeave={leave}
+      onPointerDown={tap}
+    >
       <span ref={glyphRef} className={styles.glyph}>
         {letter.char}
       </span>

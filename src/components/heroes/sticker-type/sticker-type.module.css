@@ -12,12 +12,22 @@
 
 .word {
   font-family: var(--font-instrument-serif), serif;
-  font-size: clamp(200px, 24.6vw, 380px);
+  /* About half the viewport width: big, but with plenty of air around it. */
+  font-size: var(--word-size, clamp(160px, 19.5vw, 300px));
+  -webkit-tap-highlight-color: transparent;
   line-height: 1;
   letter-spacing: -0.02em;
   color: var(--color-rose-900);
   white-space: nowrap;
   font-kerning: normal;
+}
+
+/* «الإسبانية»: Naskh needs no negative tracking, and its glyphs sit a little higher in the line box. */
+.wordArabic {
+  font-family: var(--font-amiri), serif;
+  letter-spacing: 0;
+  line-height: 1.15;
+  --glyph-centre: 0.62em;
 }
 
 .letter {
@@ -105,11 +115,11 @@
   opacity: 0.5;
 }
 
-/* Hover: the letter tucks away, its cluster bursts out (front sticker first). */
-.root[data-phase="idle"] .letter:hover {
+/* Active (mouse hover or touch tap): the letter tucks away, its cluster bursts out (front sticker first). */
+.root[data-phase="idle"] .letter[data-active] {
   z-index: 3;
 }
-.root[data-phase="idle"] .letter:hover .glyph {
+.root[data-phase="idle"] .letter[data-active] .glyph {
   opacity: 0;
   scale: 0.35;
   translate: 0 0.12em;
@@ -118,19 +128,26 @@
     translate 0.3s var(--ease-out),
     opacity 0.18s ease-out;
 }
-.root[data-phase="idle"] .letter:hover .sticker {
+.root[data-phase="idle"] .letter[data-active] .sticker {
   opacity: 1;
   scale: 1;
   transition:
     scale 0.6s var(--spring) var(--delay, 0ms),
     opacity 0.2s var(--ease-out) var(--delay, 0ms);
 }
-.root[data-phase="idle"] .letter:hover .chip {
+.root[data-phase="idle"] .letter[data-active] .chip {
   opacity: 1;
   scale: 1;
   transition:
     scale 0.45s var(--spring) 90ms,
     opacity 0.25s var(--ease-out) 90ms;
+}
+
+/* Text above the word (hero versions): waits for the intro, then settles in. */
+.above {
+  transition:
+    opacity 0.8s var(--ease-out),
+    translate 0.8s var(--ease-out);
 }
 
 /* Loader pieces. Hidden unless the intro is running with motion allowed. */
@@ -148,7 +165,7 @@
   user-select: none;
 }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 768px) {
   .root[data-phase="intro"] .counter,
   .root[data-phase="intro"] .ring {
     opacity: 1;
@@ -157,23 +174,39 @@
   .root[data-phase="intro"] .after {
     opacity: 0;
   }
+  .root[data-phase="intro"] .above {
+    opacity: 0;
+    translate: 0 10px;
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .glyph,
-  .root[data-phase="idle"] .letter:hover .glyph {
+  .root[data-phase="idle"] .letter[data-active] .glyph {
     scale: 1;
     translate: none;
     transition: opacity 0.2s linear;
   }
   .sticker,
   .chip,
-  .root[data-phase="idle"] .letter:hover .sticker,
-  .root[data-phase="idle"] .letter:hover .chip {
+  .root[data-phase="idle"] .letter[data-active] .sticker,
+  .root[data-phase="idle"] .letter[data-active] .chip {
     scale: 1;
     transition: opacity 0.2s linear;
   }
   .cluster {
     translate: none;
+  }
+}
+
+/* Phones (below 768px, keep in sync with SMALL_SCREEN): no loader, the word fills more of the width. */
+@media (max-width: 767px) {
+  .word {
+    font-size: var(--word-size-sm, 23vw);
+  }
+  .letter {
+    cursor: pointer;
+    touch-action: manipulation;
   }
 }

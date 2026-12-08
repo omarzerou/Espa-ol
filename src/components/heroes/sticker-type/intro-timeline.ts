@@ -56,6 +56,10 @@ export function runIntro(els: IntroElements, onDone: () => void): () => void {
   const stageRect = els.stage.getBoundingClientRect();
   const wordRect = els.word.getBoundingClientRect();
   const fontSize = parseFloat(getComputedStyle(els.word).fontSize);
+  // Per-word override (the Arabic word sits higher in its line box); falls back to the Latin value.
+  const glyphCentre =
+    parseFloat(getComputedStyle(els.word).getPropertyValue("--glyph-centre")) ||
+    GLYPH_CENTRE_EM;
   const land = fontSize * LAND_EM;
   const cx = wordRect.left - stageRect.left + wordRect.width / 2;
   const cy = wordRect.top - stageRect.top + wordRect.height / 2;
@@ -63,8 +67,18 @@ export function runIntro(els: IntroElements, onDone: () => void): () => void {
   const ringScale = RING_STICKER_PX / land;
   const half = land / 2;
   const animations: Animation[] = [];
-  const animate = (el: Element, frames: Keyframe[], options: KeyframeAnimationOptions) =>
-    animations.push(el.animate(frames, { ...options, duration: ms(Number(options.duration)), delay: ms(options.delay ?? 0) }));
+  const animate = (
+    el: Element,
+    frames: Keyframe[],
+    options: KeyframeAnimationOptions,
+  ) =>
+    animations.push(
+      el.animate(frames, {
+        ...options,
+        duration: ms(Number(options.duration)),
+        delay: ms(options.delay ?? 0),
+      }),
+    );
 
   els.ringStickers.forEach((el, i) => {
     el.style.width = `${land}px`;
@@ -80,11 +94,16 @@ export function runIntro(els: IntroElements, onDone: () => void): () => void {
         { transform: place(x, y, tilt - 20, 0), opacity: 0 },
         { transform: place(x, y, tilt, ringScale), opacity: 1 },
       ],
-      { duration: POP_MS, delay: Math.max(0, popAt), easing: SPRING, fill: "both" },
+      {
+        duration: POP_MS,
+        delay: Math.max(0, popAt),
+        easing: SPRING,
+        fill: "both",
+      },
     );
 
     const letter = RING[i].letter;
-    if (letter === undefined) {
+    if (letter === undefined || !els.glyphs[letter]) {
       // Leftover ring stickers drift outward a touch and pop away.
       const out = 1.12;
       const ox = cx + radius * out * Math.sin(angle) - half;
@@ -95,14 +114,19 @@ export function runIntro(els: IntroElements, onDone: () => void): () => void {
           { transform: place(x, y, tilt, ringScale), opacity: 1 },
           { transform: place(ox, oy, tilt, 0), opacity: 0 },
         ],
-        { duration: RING_EXIT_MS, delay: RING_EXIT_AT + i * RING_EXIT_STAGGER, easing: EASE_IN, fill: "forwards" },
+        {
+          duration: RING_EXIT_MS,
+          delay: RING_EXIT_AT + i * RING_EXIT_STAGGER,
+          easing: EASE_IN,
+          fill: "forwards",
+        },
       );
       return;
     }
 
     const glyphRect = els.glyphs[letter].getBoundingClientRect();
     const lx = glyphRect.left - stageRect.left + glyphRect.width / 2 - half;
-    const ly = glyphRect.top - stageRect.top + fontSize * GLYPH_CENTRE_EM - half;
+    const ly = glyphRect.top - stageRect.top + fontSize * glyphCentre - half;
     const landTilt = LAND_TILTS[letter];
     animate(
       el,
@@ -110,7 +134,12 @@ export function runIntro(els: IntroElements, onDone: () => void): () => void {
         { transform: place(x, y, tilt, ringScale) },
         { transform: place(lx, ly, landTilt, 1) },
       ],
-      { duration: FLY_MS, delay: FLY_AT + letter * FLY_STAGGER, easing: MOVE, fill: "forwards" },
+      {
+        duration: FLY_MS,
+        delay: FLY_AT + letter * FLY_STAGGER,
+        easing: MOVE,
+        fill: "forwards",
+      },
     );
     const revealAt = REVEAL_AT + letter * REVEAL_STAGGER;
     animate(
@@ -120,7 +149,12 @@ export function runIntro(els: IntroElements, onDone: () => void): () => void {
         { transform: place(lx, ly, landTilt, 1.1), opacity: 1, offset: 0.35 },
         { transform: place(lx, ly, landTilt + 10, 0.2), opacity: 0 },
       ],
-      { duration: STICKER_OUT_MS, delay: revealAt, easing: EASE_IN, fill: "forwards" },
+      {
+        duration: STICKER_OUT_MS,
+        delay: revealAt,
+        easing: EASE_IN,
+        fill: "forwards",
+      },
     );
     animate(
       els.glyphs[letter],
@@ -128,7 +162,12 @@ export function runIntro(els: IntroElements, onDone: () => void): () => void {
         { transform: "translateY(0.08em) scale(0.4)", opacity: 0 },
         { transform: "none", opacity: 1 },
       ],
-      { duration: GLYPH_IN_MS, delay: revealAt + GLYPH_DELAY, easing: SPRING, fill: "both" },
+      {
+        duration: GLYPH_IN_MS,
+        delay: revealAt + GLYPH_DELAY,
+        easing: SPRING,
+        fill: "both",
+      },
     );
   });
 
@@ -138,7 +177,12 @@ export function runIntro(els: IntroElements, onDone: () => void): () => void {
       { transform: "none", opacity: 1, filter: "blur(0px)" },
       { transform: "scale(0.9)", opacity: 0, filter: "blur(6px)" },
     ],
-    { duration: COUNTER_EXIT_MS, delay: COUNTER_EXIT_AT, easing: EASE_IN, fill: "forwards" },
+    {
+      duration: COUNTER_EXIT_MS,
+      delay: COUNTER_EXIT_AT,
+      easing: EASE_IN,
+      fill: "forwards",
+    },
   );
   animate(
     els.after,

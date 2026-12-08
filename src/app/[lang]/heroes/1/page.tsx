@@ -7,12 +7,22 @@ import { isLocale } from "@/i18n/config";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default async function HeroVariation1Page({ params }: PageProps<"/[lang]/heroes/1">) {
+// Preview route: it reads `params` before rendering, so navigations into it may block. The page is
+// still prerendered; this only opts it out of the dev-time instant-navigation check (Next 16 docs:
+// route-segment-config/instant.md), same as the /sections previews.
+export const instant = false;
+
+export default async function HeroVariation1Page({
+  params,
+}: PageProps<"/[lang]/heroes/1">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
 
   return (
-    <div data-hero-showcase className={`${HERO_FONT_VARIABLES} flex min-h-svh flex-1 flex-col`}>
+    <div
+      data-hero-showcase
+      className={`${HERO_FONT_VARIABLES} flex min-h-svh flex-1 flex-col`}
+    >
       <StickerTypeHero lang={lang} />
     </div>
   );

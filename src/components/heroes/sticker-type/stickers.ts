@@ -26,7 +26,12 @@ export type StickerName =
   | "love-letter"
   | "hibiscus"
   | "ticket"
-  | "sparkles";
+  | "sparkles"
+  // Not in the hero; used by the landing-page sections (files exist in /public/stickers).
+  | "mobile-phone"
+  | "open-book"
+  | "glowing-star"
+  | "speech-balloon";
 
 export const stickerSrc = (name: StickerName) => `/stickers/${name}.svg`;
 
@@ -126,6 +131,16 @@ export const WORD: readonly WordLetter[] = [
 ];
 
 /**
+ * «الإسبانية» for the Arabic page. Arabic letters join, so the word is cut only after letters that
+ * never connect to the next one (alef): ا | لإ | سبا | نية. Each piece keeps its real shapes.
+ */
+const AR_PIECES = ["ا", "لإ", "سبا", "نية"] as const;
+export const WORD_AR: readonly WordLetter[] = AR_PIECES.map((char, i) => ({
+  ...WORD[i],
+  char,
+}));
+
+/**
  * Loader ring, clockwise from roughly one o'clock. The seven letter heroes are spread through it
  * (in word order) so they can fly to their letters; `letter` is the index of the letter it becomes.
  */
@@ -149,4 +164,6 @@ export const RING: readonly { name: StickerName; letter?: number }[] = [
 ];
 
 /** Deterministic tilt per ring slot (no Math.random, so server and client agree). */
-export const RING_TILT = [-8, 10, -4, 7, -12, 5, -6, 12, -3, 9, -10, 4, -7, 11, -5, 8] as const;
+export const RING_TILT = [
+  -8, 10, -4, 7, -12, 5, -6, 12, -3, 9, -10, 4, -7, 11, -5, 8,
+] as const;

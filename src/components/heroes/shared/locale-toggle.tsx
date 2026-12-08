@@ -15,7 +15,11 @@ interface LocaleToggleProps {
 
 // Unstyled language switch for the hero variations: same URL, other language (/ar/... <-> /es/...).
 // Each variation styles it to match its own header.
-export function LocaleToggle({ current, className, children }: LocaleToggleProps) {
+export function LocaleToggle({
+  current,
+  className,
+  children,
+}: LocaleToggleProps) {
   const pathname = usePathname();
   const target = LOCALES.find((locale) => locale !== current) ?? current;
   const rest = pathname.split("/").slice(2).join("/");
@@ -24,7 +28,9 @@ export function LocaleToggle({ current, className, children }: LocaleToggleProps
 
   return (
     <Link href={href} lang={target} hrefLang={target} className={className}>
-      {typeof children === "function" ? children(label, target) : (children ?? label)}
+      {typeof children === "function"
+        ? children(label, target)
+        : (children ?? label)}
     </Link>
   );
 }

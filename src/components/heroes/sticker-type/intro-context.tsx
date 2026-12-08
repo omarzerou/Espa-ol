@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 interface IntroContextValue {
   /** Increments on every replay; the stage restarts its intro when it changes. */
@@ -8,7 +15,10 @@ interface IntroContextValue {
   replay: () => void;
 }
 
-const IntroContext = createContext<IntroContextValue>({ runId: 0, replay: () => {} });
+const IntroContext = createContext<IntroContextValue>({
+  runId: 0,
+  replay: () => {},
+});
 
 // Lets the header's replay button (outside the stage) restart the stage's intro.
 export function IntroProvider({ children }: { children: ReactNode }) {

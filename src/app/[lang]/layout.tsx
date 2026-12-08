@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Baloo_Bhaijaan_2 } from "next/font/google";
+import { Noto_Naskh_Arabic } from "next/font/google";
+import { HERO_FONT_VARIABLES } from "@/components/heroes/shared/fonts";
 import { FloatingWhatsapp } from "@/components/floating-whatsapp";
 import { RevealObserver } from "@/components/reveal-observer";
 import { SITE_CONFIG } from "@/config/site";
@@ -8,11 +9,12 @@ import { LOCALES, LOCALE_DIRECTION, isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import "../globals.css";
 
-// Letra redondeada, con árabe y latín en el mismo estilo.
-const baloo = Baloo_Bhaijaan_2({
+// Base font of the whole site: Noto Naskh Arabic for Arabic; Latin text falls through to Inter.
+const baloo = Noto_Naskh_Arabic({
   variable: "--font-baloo",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export function generateStaticParams() {
@@ -36,7 +38,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const dict = await getDictionary(lang);
 
   return (
-    <html lang={lang} dir={LOCALE_DIRECTION[lang]} className={`${baloo.variable} h-full antialiased`}>
+    <html lang={lang} dir={LOCALE_DIRECTION[lang]} className={`${baloo.variable} ${HERO_FONT_VARIABLES} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
         <RevealObserver />

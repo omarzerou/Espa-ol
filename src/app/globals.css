@@ -41,7 +41,7 @@
   --color-whatsapp: #25d366;
   --color-whatsapp-dark: #1da851;
 
-  --font-sans: var(--font-baloo), system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-baloo), system-ui, sans-serif;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -103,22 +103,16 @@ body {
 /* Scroll reveal: content rises softly into place the first time it enters the screen.
    Only when JavaScript runs (otherwise everything stays visible) and motion is welcome. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Hidden start state. RevealObserver plays the rise with the Web Animations API (fill: forwards),
+     so it never writes attributes into React's HTML: no hydration mismatch, whatever the timing. */
   [data-reveal] {
     opacity: 0;
     transform: translateY(24px);
     filter: blur(6px);
     /* "transform" is for the reveal; "translate" and shadow stay free for hover effects. */
     transition:
-      opacity 0.8s var(--ease-out-soft) var(--reveal-delay, 0ms),
-      transform 0.8s var(--ease-out-soft) var(--reveal-delay, 0ms),
-      filter 0.8s var(--ease-out-soft) var(--reveal-delay, 0ms),
       translate 0.3s var(--ease-out-soft),
       box-shadow 0.3s var(--ease-out-soft);
-  }
-  [data-reveal][data-revealed] {
-    opacity: 1;
-    transform: none;
-    filter: none;
   }
 
   /* FAQ answers open and close with a smooth height animation (where supported). */
