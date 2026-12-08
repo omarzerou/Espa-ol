@@ -5,12 +5,14 @@ interface FloatingWhatsappProps {
   label: string;
   message: string;
   notConfiguredLabel: string;
+  /** Number from Admin > Settings. */
+  number?: string;
 }
 
 // Corner button with a "contact us" bubble. Official WhatsApp circle: #25D366 with a white logo.
 // It stays bottom-right in both languages, where people expect it.
-export function FloatingWhatsapp({ label, message, notConfiguredLabel }: FloatingWhatsappProps) {
-  const url = buildWhatsappUrl(message);
+export function FloatingWhatsapp({ label, message, notConfiguredLabel, number }: FloatingWhatsappProps) {
+  const url = buildWhatsappUrl(message, number);
   const content = (
     <>
       <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_6px_20px_rgb(37_211_102/0.45)] transition-transform group-hover:scale-105 group-active:scale-95 motion-reduce:transition-none">

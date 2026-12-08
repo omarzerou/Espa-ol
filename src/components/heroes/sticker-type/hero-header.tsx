@@ -12,8 +12,8 @@ const LATIN = "font-[family-name:var(--font-inter)] tracking-[-0.005em]";
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-rose-700";
 
-export function HeroHeader({ lang }: { lang: Locale }) {
-  const copy = STICKER_TYPE_COPY[lang];
+export function HeroHeader({ lang, copy: edited }: { lang: Locale; copy?: (typeof STICKER_TYPE_COPY)[Locale] }) {
+  const copy = edited ?? STICKER_TYPE_COPY[lang];
   const isArabic = lang === "ar";
   const textFont = isArabic ? ARABIC : LATIN;
 

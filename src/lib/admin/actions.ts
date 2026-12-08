@@ -1,11 +1,12 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
 import { addMonths } from "@/lib/auth/access";
 import { requireSuperadmin } from "@/lib/auth/dal";
 import { logActivity } from "@/lib/auth/security";
 import { LEVEL_CODES, PAYMENT_METHODS, PLANS, type Subscription } from "@/lib/auth/types";
+import { SETTINGS_TAG } from "@/lib/public-settings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,6 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_MONTHS = 12;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PERMANENT_BAN = "876000h"; // ~100 years
 
 function str(formData: FormData, name: string): string {
@@ -230,21 +232,54 @@ export async function revokeSession(formData: FormData) {
   finish(lang, returnTo, !error);
 }
 
+function httpsOrEmpty(value: string): string | null {
+  if (value === "") return "";
+  try {
+    return new URL(value).protocol === "https:" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function intInRange(value: string, min: number, max: number): string | null {
+  const n = Number.parseInt(value, 10);
+  return /^\d+$/.test(value) && n >= min && n <= max ? String(n) : null;
+}
+
+// Every setting of Admin > Settings. Invalid values reject the whole form.
 export async function saveSettings(formData: FormData) {
   const { lang, ctx, returnTo, supabase } = await begin(formData);
   const whatsapp = str(formData, "whatsapp").replace(/[\s+\-()]/g, "");
-  if (whatsapp !== "" && !/^\d{8,15}$/.test(whatsapp)) finish(lang, returnTo, false);
+  const email = str(formData, "contactEmail");
+  const values: Record<string, string | null> = {
+    whatsapp_number: whatsapp === "" || /^\d{8,15}$/.test(whatsapp) ? whatsapp : null,
+    contact_email: email === "" || (EMAIL_RE.test(email) && email.length <= 200) ? email : null,
+    instagram_url: httpsOrEmpty(str(formData, "instagramUrl")),
+    tiktok_url: httpsOrEmpty(str(formData, "tiktokUrl")),
+    youtube_url: httpsOrEmpty(str(formData, "youtubeUrl")),
+    expiry_warning_days: intInRange(str(formData, "expiryWarningDays"), 0, 30),
+    live_max_students: intInRange(str(formData, "liveMaxStudents"), 1, 50),
+    teachers_edit_lessons: formData.get("teachersEditLessons") === "on" ? "true" : "false",
+    maintenance_mode: formData.get("maintenance") === "on" ? "true" : "false",
+    maintenance_message: str(formData, "maintenanceMessage").slice(0, 500),
+  };
+  if (Object.values(values).some((v) => v === null)) finish(lang, returnTo, false);
 
-  const { error } = await supabase
-    .from("app_settings")
-    .update({ value: whatsapp, updated_at: new Date().toISOString(), updated_by: ctx.userId })
-    .eq("key", "whatsapp_number");
-  await logActivity({ action: "admin_settings_saved", userId: ctx.userId, email: ctx.email });
+  const now = new Date().toISOString();
+  let ok = true;
+  for (const [key, value] of Object.entries(values)) {
+    const { error } = await supabase
+      .from("app_settings")
+      .update({ value: value ?? "", updated_at: now, updated_by: ctx.userId })
+      .eq("key", key);
+    ok = ok && !error;
+  }
+  await logActivity({ action: "admin_settings_saved", userId: ctx.userId, email: ctx.email, meta: { keys: Object.keys(values) } });
+  updateTag(SETTINGS_TAG);
   revalidatePath(`/${lang}`, "layout");
-  finish(lang, returnTo, !error);
+  finish(lang, returnTo, ok);
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 72;
 

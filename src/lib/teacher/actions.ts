@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
 import { DEFAULT_DURATION_MIN, DEFAULT_GROUP_SIZE, isAllowedMeetingUrl } from "@/config/live";
+import { getPublicSettings } from "@/lib/public-settings";
 import { logActivity } from "@/lib/auth/security";
 import { LEVEL_CODES } from "@/lib/auth/types";
 import { createClient } from "@/lib/supabase/server";
@@ -41,12 +42,13 @@ export async function createLiveClass(formData: FormData): Promise<void> {
   const level = LEVEL_CODES.find((l) => l === str(formData, "level"));
   const startsAt = toUtc(str(formData, "startsAt"), Number.parseInt(str(formData, "tzOffset") || "0", 10));
   const duration = Number.parseInt(str(formData, "duration") || String(DEFAULT_DURATION_MIN), 10);
-  const seats = Number.parseInt(str(formData, "seats") || String(DEFAULT_GROUP_SIZE), 10);
+  const { liveMaxStudents } = await getPublicSettings();
+  const seats = Number.parseInt(str(formData, "seats") || String(Math.min(DEFAULT_GROUP_SIZE, liveMaxStudents)), 10);
   const meetUrl = str(formData, "meetUrl");
   const valid =
     title && level && startsAt &&
     duration >= 15 && duration <= 240 &&
-    seats >= 1 && seats <= 50 &&
+    seats >= 1 && seats <= liveMaxStudents &&
     (meetUrl === "" || isAllowedMeetingUrl(meetUrl));
   if (!valid) done(lang, false);
 

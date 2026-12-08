@@ -34,11 +34,13 @@ interface PlanButtonProps {
   /** Button text; defaults to the generic "choose on WhatsApp". */
   label?: string;
   className?: string;
+  /** Number from Admin > Settings. */
+  number?: string;
 }
 
 /** Opens WhatsApp with the plan already named. Until a number is configured it is inert. */
-export function PlanButton({ copy, plan, tone = "solid", label, className = "" }: PlanButtonProps) {
-  const url = buildWhatsappUrl(`${copy.message} (${copy.plans[plan].name})`);
+export function PlanButton({ copy, plan, tone = "solid", label, className = "", number }: PlanButtonProps) {
+  const url = buildWhatsappUrl(`${copy.message} (${copy.plans[plan].name})`, number);
   const classes = `${styles.planButton} ${tone === "light" ? styles.planButtonLight : ""} ${className}`;
   const content = (
     <>

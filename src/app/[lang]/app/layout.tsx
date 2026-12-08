@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { MaintenanceScreen } from "@/components/maintenance";
+import { getPublicSettings } from "@/lib/public-settings";
 import { isLocale, type Locale } from "@/i18n/config";
 import { ACCESS_COPY } from "@/i18n/app/access-copy";
 import { STUDENT_COPY } from "@/i18n/app/student-copy";
@@ -21,7 +23,7 @@ export default async function StudentLayout({ children, params }: LayoutProps<"/
 }
 
 async function StudentShell({ lang, children }: { lang: Locale; children: React.ReactNode }) {
-  const ctx = await requireUser(lang);
+  const [ctx, settings] = await Promise.all([requireUser(lang), getPublicSettings()]);
   const copy = ACCESS_COPY[lang];
   const nav = STUDENT_COPY[lang].nav;
   return (
@@ -38,7 +40,7 @@ async function StudentShell({ lang, children }: { lang: Locale; children: React.
         { href: `/${lang}/app/live`, label: nav.live, icon: "live" },
       ]}
     >
-      {children}
+      {settings.maintenance ? <MaintenanceScreen lang={lang} message={settings.maintenanceMessage} /> : children}
     </AppShell>
   );
 }

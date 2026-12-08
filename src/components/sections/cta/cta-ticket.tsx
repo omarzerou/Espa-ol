@@ -20,8 +20,8 @@ function Field({ label, value, latin = false }: { label: string; value: string; 
   );
 }
 
-export function CtaTicket({ lang }: { lang: Locale }) {
-  const copy = CTA_COPY[lang];
+export function CtaTicket({ lang, copy: edited, whatsapp }: { lang: Locale; copy?: (typeof CTA_COPY)[Locale]; whatsapp?: string }) {
+  const copy = edited ?? CTA_COPY[lang];
   const { ticket } = copy;
 
   return (
@@ -63,6 +63,7 @@ export function CtaTicket({ lang }: { lang: Locale }) {
               <div className="flex w-full max-w-[220px] flex-col gap-3">
                 <RegisterCta lang={lang} label={copy.register} className="w-full justify-center whitespace-nowrap" />
                 <WhatsappPill
+                  number={whatsapp}
                   label={copy.whatsappShort}
                   message={copy.message}
                   notConfigured={copy.notConfigured}

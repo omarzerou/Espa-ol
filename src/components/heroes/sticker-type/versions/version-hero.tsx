@@ -25,15 +25,20 @@ interface Ctx {
 export function StickerTypeVersionHero({
   lang,
   version,
+  copy,
+  base,
 }: {
   lang: Locale;
   version: HeroVersion;
+  /** Texts edited in Admin > Site texts (defaults to the built-in copy). */
+  copy?: (typeof VERSIONS_COPY)[Locale];
+  base?: (typeof STICKER_TYPE_COPY)[Locale];
 }) {
   const ctx: Ctx = {
     lang,
     font: lang === "ar" ? ARABIC : LATIN,
-    copy: VERSIONS_COPY[lang],
-    base: STICKER_TYPE_COPY[lang],
+    copy: copy ?? VERSIONS_COPY[lang],
+    base: base ?? STICKER_TYPE_COPY[lang],
   };
   const stage = {
     heading: ctx.base.heading,
@@ -44,7 +49,7 @@ export function StickerTypeVersionHero({
   return (
     <div className="flex min-h-svh flex-col bg-canvas md:h-svh md:overflow-hidden">
       <IntroProvider>
-        <HeroHeader lang={lang} />
+        <HeroHeader lang={lang} copy={ctx.base} />
         {version === "v1" && (
           <StickerStage
             {...stage}

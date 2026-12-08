@@ -9,6 +9,7 @@ import { RevealObserver } from "@/components/reveal-observer";
 import { SITE_CONFIG } from "@/config/site";
 import { LOCALES, LOCALE_DIRECTION, isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { getPublicSettings } from "@/lib/public-settings";
 import "../globals.css";
 
 // Base font of the whole site: Noto Naskh Arabic for Arabic; Latin text falls through to Inter.
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const dict = await getDictionary(lang);
+  const [dict, settings] = await Promise.all([getDictionary(lang), getPublicSettings()]);
 
   return (
     <html lang={lang} dir={LOCALE_DIRECTION[lang]} className={`${baloo.variable} ${HERO_FONT_VARIABLES} h-full antialiased`}>
@@ -53,6 +54,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             label={dict.whatsapp.floating}
             message={dict.whatsapp.message}
             notConfiguredLabel={dict.whatsapp.notConfigured}
+            number={settings.whatsappNumber}
           />
         </HideOnAppRoutes>
         </Suspense>

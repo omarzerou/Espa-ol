@@ -4,6 +4,10 @@ import type { Locale } from "@/i18n/config";
 import { computeAccess, type Access } from "@/lib/auth/access";
 import { homePathFor, requireUser, type AuthContext } from "@/lib/auth/dal";
 import type { LevelCode, Subscription } from "@/lib/auth/types";
+import type { VocabItem } from "@/lib/content/types";
+
+export type { VocabItem };
+import { getPublicSettings } from "@/lib/public-settings";
 import { createClient } from "@/lib/supabase/server";
 
 // Student reads. RLS returns only the student's own rows, and lessons/live classes only
@@ -23,13 +27,8 @@ export async function requireStudent(lang: Locale): Promise<StudentState> {
     .select("id, student_id, plan, starts_at, expires_at, notes")
     .eq("student_id", ctx.userId)
     .returns<Subscription[]>();
-  return { ctx, access: computeAccess(data ?? []) };
-}
-
-export interface VocabItem {
-  es: string;
-  ar: string;
-  note?: string;
+  const { expiryWarningDays } = await getPublicSettings();
+  return { ctx, access: computeAccess(data ?? [], new Date(), expiryWarningDays) };
 }
 
 export interface LessonRow {
@@ -39,6 +38,8 @@ export interface LessonRow {
   title: Partial<Record<Locale, string>>;
   description: Partial<Record<Locale, string>>;
   vocab: VocabItem[];
+  body: Partial<Record<Locale, string>>;
+  video_kind: "none" | "upload" | "url";
   video_url: string | null;
   done: boolean;
 }
@@ -46,7 +47,7 @@ export interface LessonRow {
 export async function listLessons(studentId: string, level: LevelCode): Promise<LessonRow[]> {
   const supabase = await createClient();
   const [lessons, progress] = await Promise.all([
-    supabase.from("lessons").select("id, level, sort, title, description, vocab, video_url").eq("level", level).order("sort"),
+    supabase.from("lessons").select("id, level, sort, title, description, vocab, body, video_kind, video_url").eq("level", level).order("sort"),
     supabase.from("progress").select("lesson_id").eq("student_id", studentId),
   ]);
   const done = new Set((progress.data ?? []).map((p) => p.lesson_id as string));

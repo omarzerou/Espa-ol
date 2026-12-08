@@ -14,8 +14,8 @@ const RISER_PX = 20;
 const MIN_WIDTH_PCT = 62; // phone width of A1; the stair grows to 100% at C2
 const STAGGER_MS = 80;
 
-export function LevelsStairs({ lang }: { lang: Locale }) {
-  const copy = LEVELS_COPY[lang];
+export function LevelsStairs({ lang, copy: edited }: { lang: Locale; copy?: (typeof LEVELS_COPY)[Locale] }) {
+  const copy = edited ?? LEVELS_COPY[lang];
   const last = LEVELS.length - 1;
 
   return (

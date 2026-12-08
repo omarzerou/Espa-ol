@@ -8,6 +8,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { TEACHER_COPY } from "@/i18n/app/teacher-copy";
 import { LEVEL_CODES } from "@/lib/auth/types";
 import { createLiveClass, deleteLiveClass } from "@/lib/teacher/actions";
+import { getPublicSettings } from "@/lib/public-settings";
 import { getMySchedule, requireTeacher, type TeacherLiveClass } from "@/lib/teacher/queries";
 
 // Per-user data read on every request: navigations here may wait for the server.
@@ -19,7 +20,7 @@ export default async function TeacherLivePage({ params, searchParams }: PageProp
   const copy = TEACHER_COPY[lang].live;
   const { status } = await searchParams;
   const ctx = await requireTeacher(lang);
-  const { upcoming, past } = await getMySchedule(ctx);
+  const [{ upcoming, past }, { liveMaxStudents: maxSeats }] = await Promise.all([getMySchedule(ctx), getPublicSettings()]);
 
   return (
     <>
@@ -52,7 +53,7 @@ export default async function TeacherLivePage({ params, searchParams }: PageProp
           </label>
           <label className="text-[13px] text-muted">
             {copy.seats}
-            <input type="number" name="seats" min={1} max={50} defaultValue={DEFAULT_GROUP_SIZE} className={`${SELECT} mt-1.5`} />
+            <input type="number" name="seats" min={1} max={maxSeats} defaultValue={Math.min(DEFAULT_GROUP_SIZE, maxSeats)} className={`${SELECT} mt-1.5`} />
           </label>
           <label className="text-[13px] text-muted sm:col-span-2">
             {copy.meetUrl}

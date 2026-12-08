@@ -2,6 +2,8 @@ import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { MaintenanceScreen } from "@/components/maintenance";
+import { getPublicSettings } from "@/lib/public-settings";
 import { isLocale, type Locale } from "@/i18n/config";
 import { TEACHER_COPY } from "@/i18n/app/teacher-copy";
 import { requireTeacher } from "@/lib/teacher/queries";
@@ -22,7 +24,7 @@ export default async function TeacherLayout({ children, params }: LayoutProps<"/
 }
 
 async function TeacherShell({ lang, children }: { lang: Locale; children: ReactNode }) {
-  const ctx = await requireTeacher(lang);
+  const [ctx, settings] = await Promise.all([requireTeacher(lang), getPublicSettings()]);
   const copy = TEACHER_COPY[lang];
   return (
     <AppShell
@@ -36,7 +38,7 @@ async function TeacherShell({ lang, children }: { lang: Locale; children: ReactN
         { href: `/${lang}/teacher/live`, label: copy.nav.live, icon: "live" },
       ]}
     >
-      <div className="mx-auto w-full max-w-4xl">{children}</div>
+      <div className="mx-auto w-full max-w-4xl">{settings.maintenance ? <MaintenanceScreen lang={lang} message={settings.maintenanceMessage} /> : children}</div>
     </AppShell>
   );
 }

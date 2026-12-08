@@ -13,8 +13,8 @@ import styles from "./faq.module.css";
 
 const PHONE_QUERY = "(max-width: 767px)";
 
-export function FaqIndex({ lang }: { lang: Locale }) {
-  const copy = FAQ_COPY[lang];
+export function FaqIndex({ lang, copy: edited, whatsapp }: { lang: Locale; copy?: (typeof FAQ_COPY)[Locale]; whatsapp?: string }) {
+  const copy = edited ?? FAQ_COPY[lang];
   const [active, setActive] = useState(0);
   const item = copy.items[active];
   const panelRef = useRef<HTMLDivElement>(null);
@@ -74,7 +74,7 @@ export function FaqIndex({ lang }: { lang: Locale }) {
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <span className="text-[13.5px] text-muted">{copy.more}</span>
-              <WhatsappPill label={copy.ask} message={copy.message} notConfigured={copy.notConfigured} tone="outline" className="h-10! text-[13.5px]!" />
+              <WhatsappPill number={whatsapp} label={copy.ask} message={copy.message} notConfigured={copy.notConfigured} tone="outline" className="h-10! text-[13.5px]!" />
             </div>
           </div>
         </div>

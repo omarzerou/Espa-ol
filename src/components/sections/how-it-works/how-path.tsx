@@ -19,8 +19,8 @@ const PATH_D =
   "M 0 96 C 80 96 120 62 200 62 S 480 108 600 108 S 880 52 1000 52 S 1150 74 1200 74";
 const POP_MS = [450, 950, 1450] as const; // discs appear as the line reaches them
 
-export function HowPath({ lang }: { lang: Locale }) {
-  const copy = HOW_COPY[lang];
+export function HowPath({ lang, copy: edited }: { lang: Locale; copy?: (typeof HOW_COPY)[Locale] }) {
+  const copy = edited ?? HOW_COPY[lang];
 
   return (
     <section aria-labelledby="how-title" className={`${styles.root} overflow-hidden bg-white py-14 md:py-16`}>

@@ -9,6 +9,8 @@ interface WhatsappPillProps {
   notConfigured: string;
   tone?: "solid" | "light" | "outline";
   className?: string;
+  /** Number from Admin > Settings. */
+  number?: string;
 }
 
 const TONE_CLASS = {
@@ -17,8 +19,8 @@ const TONE_CLASS = {
   outline: styles.planButtonOutline,
 } as const;
 
-export function WhatsappPill({ label, message, notConfigured, tone = "solid", className = "" }: WhatsappPillProps) {
-  const url = buildWhatsappUrl(message);
+export function WhatsappPill({ label, message, notConfigured, tone = "solid", className = "", number }: WhatsappPillProps) {
+  const url = buildWhatsappUrl(message, number);
   const classes = `${styles.planButton} ${TONE_CLASS[tone]} ${className}`;
   const content = (
     <>

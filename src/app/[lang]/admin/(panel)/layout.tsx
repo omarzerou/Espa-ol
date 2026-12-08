@@ -5,6 +5,7 @@ import { AppShell } from "@/components/app-shell/app-shell";
 import type { NavItem } from "@/components/app-shell/nav-links";
 import { isLocale, type Locale } from "@/i18n/config";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
+import { CONTENT_COPY } from "@/i18n/app/content-copy";
 import { requireSuperadmin } from "@/lib/auth/dal";
 
 // Per-user data read on every request: navigations here may wait for the server.
@@ -32,6 +33,8 @@ async function AdminShell({ lang, children }: { lang: Locale; children: ReactNod
     { href: root, label: copy.overview, icon: "home", exact: true },
     { href: `${root}/users`, label: copy.users, icon: "users" },
     { href: `${root}/teachers`, label: copy.teachers, icon: "teacher" },
+    { href: `${root}/content`, label: CONTENT_COPY[lang].nav, icon: "layers" },
+    { href: `${root}/site`, label: CONTENT_COPY[lang].site, icon: "globe" },
     { href: `${root}/payments`, label: copy.payments, icon: "payments" },
     { href: `${root}/live`, label: copy.live, icon: "live" },
     { href: `${root}/security`, label: copy.security, icon: "shield" },

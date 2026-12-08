@@ -13,12 +13,14 @@ import { STUDENT_COPY, type StudentCopy } from "@/i18n/app/student-copy";
 import { getWhatsappNumber } from "@/lib/settings";
 import { saveLessonNote, setLessonDone } from "@/lib/student/actions";
 import { recordActivity, XP_LESSON_DONE } from "@/lib/student/engagement";
+import { getSignedLessonFiles, videoEmbed, type SignedFile } from "@/lib/content/media";
 import { getLessonNote, lessonTitle, listLessons, requireStudent, type LessonRow } from "@/lib/student/queries";
 
 // Per-user data read on every request: navigations here may wait for the server.
 export const instant = false;
 
-const TABS = ["video", "vocab", "notes"] as const;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TABS = ["video", "reading", "vocab", "notes"] as const;
 type Tab = (typeof TABS)[number];
 
 export default async function LessonPage({ params, searchParams }: PageProps<"/[lang]/app/lessons/[id]">) {
@@ -53,7 +55,11 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
   }
   const copy = STUDENT_COPY[lang];
   const t = copy.lessons;
-  const [lessons, note] = await Promise.all([listLessons(ctx.userId, ctx.profile.level), getLessonNote(ctx.userId, id)]);
+  const [lessons, note, files] = await Promise.all([
+    listLessons(ctx.userId, ctx.profile.level),
+    getLessonNote(ctx.userId, id),
+    UUID_RE.test(id) ? getSignedLessonFiles(id) : Promise.resolve([]),
+  ]);
   const index = lessons.findIndex((l) => l.id === id);
   if (index === -1) notFound();
   await recordActivity(0);
@@ -64,6 +70,10 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
   const doneCount = lessons.filter((l) => l.done).length;
   const base = `/${lang}/app/lessons/${lesson.id}`;
   const description = lesson.description[lang] || lesson.description.es;
+  const reading = lesson.body[lang] || lesson.body.es || "";
+  const readingFiles = files.filter((f) => f.kind !== "video");
+  const hasReading = !!reading || readingFiles.length > 0;
+  const tabs = TABS.filter((k) => k !== "reading" || hasReading);
 
   return (
     <div className="mx-auto max-w-6xl py-2">
@@ -96,14 +106,14 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
           ) : null}
 
           <div role="tablist" aria-label={lessonTitle(lesson, lang)} className="mt-6 flex gap-1 rounded-full bg-white p-1 ring-1 ring-rose-100">
-            {TABS.map((key) => (
+            {tabs.map((key) => (
               <Link
                 key={key}
                 role="tab"
                 aria-selected={tab === key}
                 href={key === "video" ? base : `${base}?tab=${key}`}
                 scroll={false}
-                className={`flex-1 rounded-full px-3 py-2 text-center text-[14px] font-medium transition ${
+                className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-center text-[13.5px] font-medium transition ${
                   tab === key ? "bg-rose-900 text-white" : "text-muted hover:bg-rose-50"
                 }`}
               >
@@ -114,7 +124,8 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
           </div>
 
           <div role="tabpanel" className="mt-4">
-            {tab === "video" ? <VideoPanel lesson={lesson} t={t} /> : null}
+            {tab === "video" ? <VideoPanel lesson={lesson} t={t} files={files} /> : null}
+            {tab === "reading" ? <ReadingPanel lang={lang} text={reading} files={readingFiles} t={t} /> : null}
             {tab === "vocab" ? <VocabPanel lesson={lesson} t={t} listen={copy.home.listen} /> : null}
             {tab === "notes" ? (
               <form action={saveLessonNote} className="rounded-[28px] bg-white p-5 ring-1 ring-rose-100">
@@ -203,11 +214,29 @@ function Celebration({ lang, t, next }: { lang: Locale; t: StudentCopy["lessons"
   );
 }
 
-function VideoPanel({ lesson, t }: { lesson: LessonRow; t: StudentCopy["lessons"] }) {
-  if (lesson.video_url) {
+function VideoPanel({ lesson, t, files }: { lesson: LessonRow; t: StudentCopy["lessons"]; files: SignedFile[] }) {
+  const uploaded = files.find((f) => f.kind === "video");
+  const source =
+    lesson.video_kind === "upload" && uploaded
+      ? ({ kind: "video", src: uploaded.url } as const)
+      : lesson.video_kind === "url" && lesson.video_url
+        ? videoEmbed(lesson.video_url)
+        : null;
+  if (source) {
     return (
       <div className="overflow-hidden rounded-[28px] bg-black ring-1 ring-rose-100">
-        <video src={lesson.video_url} controls controlsList="nodownload" playsInline className="aspect-video w-full" />
+        {source.kind === "iframe" ? (
+          <iframe
+            src={source.src}
+            title={t.tabs.video}
+            className="aspect-video w-full"
+            allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        ) : (
+          <video src={source.src} controls controlsList="nodownload" playsInline preload="metadata" className="aspect-video w-full" />
+        )}
       </div>
     );
   }
@@ -215,6 +244,52 @@ function VideoPanel({ lesson, t }: { lesson: LessonRow; t: StudentCopy["lessons"
     <div className={`${styles.hero} flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-[28px] px-6 text-center ring-1 ring-rose-100`}>
       <Sticker name="clapper-board" size={72} className={styles.float} />
       <p className="max-w-sm text-[15px] text-rose-900">{t.videoSoon}</p>
+    </div>
+  );
+}
+
+function ReadingPanel({ lang, text, files, t }: { lang: Locale; text: string; files: SignedFile[]; t: StudentCopy["lessons"] }) {
+  const pdfs = files.filter((f) => f.kind === "pdf");
+  const audios = files.filter((f) => f.kind === "audio");
+  const images = files.filter((f) => f.kind === "image");
+  return (
+    <div className="space-y-4">
+      {pdfs.length ? (
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {pdfs.map((f) => (
+            <li key={f.id}>
+              <a href={f.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-rose-100 hover:bg-rose-50/50">
+                <Sticker name="memo" size={34} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-ink" dir="ltr">{f.name}</span>
+                  <span className="block text-[12.5px] text-subtle">{t.openPdf}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {audios.map((f) => (
+        <div key={f.id} className="rounded-2xl bg-white p-3.5 ring-1 ring-rose-100">
+          <p className="mb-2 flex items-center gap-2 text-[13.5px] font-medium text-ink"><Sticker name="headphone" size={24} /><span dir="ltr">{f.name}</span></p>
+          <audio src={f.url} controls preload="none" className="w-full" />
+        </div>
+      ))}
+      {text ? (
+        <article className="rounded-[28px] bg-white p-5 text-[16px] leading-[1.9] text-ink ring-1 ring-rose-100 md:p-7" dir={lang === "ar" ? "rtl" : "ltr"}>
+          {text.split(/\n{2,}/).map((para, i) => (
+            <p key={i} className="mb-4 whitespace-pre-line last:mb-0" dir="auto">{para}</p>
+          ))}
+        </article>
+      ) : null}
+      {images.length ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {images.map((f) => (
+            // eslint-disable-next-line @next/next/no-img-element -- signed, short-lived private URL
+            <img key={f.id} src={f.url} alt={f.name} loading="lazy" className="w-full rounded-2xl ring-1 ring-rose-100" />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

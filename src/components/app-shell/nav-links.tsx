@@ -40,16 +40,19 @@ export function SidebarLinks({ items }: { items: readonly NavItem[] }) {
   );
 }
 
-// Mobile: fixed tab bar at the bottom. Labels stay short so six tabs fit in 375px.
+// Mobile: fixed tab bar at the bottom. Up to five tabs share the width; more scroll sideways.
+const MAX_FIXED_TABS = 5;
+
 export function BottomTabs({ items }: { items: readonly NavItem[] }) {
   const pathname = usePathname();
+  const scroll = items.length > MAX_FIXED_TABS;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-rose-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <ul className="flex">
+      <ul className={`flex ${scroll ? "overflow-x-auto [scrollbar-width:none]" : ""}`}>
         {items.map((item) => {
           const active = isActive(pathname, item);
           return (
-            <li key={item.href} className="min-w-0 flex-1">
+            <li key={item.href} className={scroll ? "w-[19%] shrink-0" : "min-w-0 flex-1"}>
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}

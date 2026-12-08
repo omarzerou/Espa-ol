@@ -15,7 +15,11 @@ export interface Access {
 }
 
 // Works out a student's access from their subscriptions.
-export function computeAccess(subscriptions: readonly Subscription[], now = new Date()): Access {
+export function computeAccess(
+  subscriptions: readonly Subscription[],
+  now = new Date(),
+  warningDays = EXPIRY_WARNING_DAYS,
+): Access {
   const time = now.getTime();
   const active = subscriptions
     .filter((s) => Date.parse(s.starts_at) <= time && Date.parse(s.expires_at) > time)
@@ -31,7 +35,7 @@ export function computeAccess(subscriptions: readonly Subscription[], now = new 
       plan: current.plan,
       expiresAt: new Date(end).toISOString(),
       daysLeft,
-      expiringSoon: daysLeft <= EXPIRY_WARNING_DAYS,
+      expiringSoon: daysLeft <= warningDays,
     };
   }
 

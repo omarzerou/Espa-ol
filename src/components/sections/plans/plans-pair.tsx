@@ -10,8 +10,8 @@ import styles from "./plans.module.css";
 
 const STAGGER_MS = 110;
 
-export function PlansPair({ lang }: { lang: Locale }) {
-  const copy = PLANS_COPY[lang];
+export function PlansPair({ lang, copy: edited, whatsapp }: { lang: Locale; copy?: (typeof PLANS_COPY)[Locale]; whatsapp?: string }) {
+  const copy = edited ?? PLANS_COPY[lang];
 
   return (
     <section aria-labelledby="plans-title" className={`${base.root} bg-white py-14 md:py-16`}>
@@ -49,7 +49,7 @@ export function PlansPair({ lang }: { lang: Locale }) {
                     </li>
                   ))}
                 </ul>
-                <PlanButton copy={copy} plan={plan} tone={isPro ? "light" : "solid"} className="mt-6 w-full" />
+                <PlanButton number={whatsapp} copy={copy} plan={plan} tone={isPro ? "light" : "solid"} className="mt-6 w-full" />
               </article>
             );
           })}
