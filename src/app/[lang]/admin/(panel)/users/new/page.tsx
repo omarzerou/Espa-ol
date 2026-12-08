@@ -70,11 +70,11 @@ export default async function NewAccountPage({ params, searchParams }: PageProps
 
         <fieldset className="border-t border-rose-100 pt-4">
           <SectionTitle>{copy.users.planOptional}</SectionTitle>
+          <p className="-mt-1 mb-3 text-[12.5px] text-subtle">{copy.users.planRequired}</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="text-[13px] text-muted">
               {copy.common.plan}
-              <select name="plan" defaultValue="" className={`${SELECT} mt-1.5`}>
-                <option value="">{copy.users.noPlan}</option>
+              <select name="plan" defaultValue="basic" className={`${SELECT} mt-1.5`}>
                 {PLANS.map((p) => <option key={p} value={p}>{copy.common.plans[p]}</option>)}
               </select>
             </label>

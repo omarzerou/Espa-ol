@@ -31,6 +31,8 @@ export default async function AdminUsersPage({ params, searchParams }: PageProps
       (!status || (p.role === "student" && p.access.status === status)),
   );
 
+  const pendingCount = people.filter((p) => p.role === "student" && p.access.status === "none").length;
+
   return (
     <>
       <PageHeader title={copy.users.title}>
@@ -59,6 +61,14 @@ export default async function AdminUsersPage({ params, searchParams }: PageProps
         </select>
         <button type="submit" className={BUTTON_SMALL}>{copy.common.search}</button>
       </form>
+      {pendingCount > 0 && status !== "none" ? (
+        <Link
+          href={`/${lang}/admin/users?status=none`}
+          className="mb-5 inline-flex items-center gap-2 rounded-full bg-amber-50 px-4 py-2 text-[13.5px] font-medium text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+        >
+          {copy.overview.pending}: {pendingCount}
+        </Link>
+      ) : null}
 
       {rows.length === 0 ? (
         <EmptyState>{copy.common.noResults}</EmptyState>

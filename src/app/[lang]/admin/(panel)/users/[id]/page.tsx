@@ -29,6 +29,10 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
   const teachers = people.filter((p) => p.role === "teacher");
   const isSelf = person.id === ctx.userId;
   const isStudent = person.role === "student";
+  const isTeacher = person.role === "teacher";
+  const nameOf = (p: { full_name: string | null; email: string }) => p.full_name || p.email;
+  const myStudents = people.filter((p) => p.role === "student" && p.teacher_id === person.id);
+  const otherStudents = people.filter((p) => p.role === "student" && p.teacher_id !== person.id);
 
   return (
     <>
@@ -44,6 +48,53 @@ export default async function AdminUserPage({ params, searchParams }: PageProps<
       <p className="-mt-3 mb-6 text-[13.5px] text-subtle">
         <span dir="ltr">{person.email}</span> · {copy.users.joined} {formatDate(person.created_at, lang)}
       </p>
+
+      {isTeacher ? (
+        <section className={`${CARD} mb-4`}>
+          <SectionTitle>{copy.users.teacherStudents} ({myStudents.length})</SectionTitle>
+          {myStudents.length === 0 ? (
+            <p className="mb-4 text-[13.5px] text-subtle">{copy.users.noTeacherStudents}</p>
+          ) : (
+            <ul className="mb-4 divide-y divide-rose-100">
+              {myStudents.map((s) => (
+                <li key={s.id} className="flex items-center justify-between gap-3 py-2.5">
+                  <Link href={`/${lang}/admin/users/${s.id}`} className="min-w-0 flex-1 truncate text-[14px] text-ink hover:underline">
+                    {nameOf(s)} <span className="text-[12.5px] text-subtle" dir="ltr">· {s.level}</span>
+                  </Link>
+                  <AccessBadge lang={lang} access={s.access} />
+                  <form action={assignTeacher}>
+                    <FormContext lang={lang} back={back} />
+                    <input type="hidden" name="userId" value={s.id} />
+                    <input type="hidden" name="teacherId" value="" />
+                    <button type="submit" className={BUTTON_SMALL}>{copy.users.unassign}</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+          {otherStudents.length > 0 ? (
+            <form action={assignTeacher} className="flex items-end gap-2 border-t border-rose-100 pt-4">
+              <FormContext lang={lang} back={back} />
+              <input type="hidden" name="teacherId" value={person.id} />
+              <label className="flex-1 text-[13px] text-muted">
+                {copy.users.addStudent}
+                <select name="userId" required defaultValue="" className={`${SELECT} mt-1.5`}>
+                  <option value="" disabled>{copy.users.pickStudent}</option>
+                  {otherStudents.map((s) => {
+                    const current = s.teacher_id ? teachers.find((t) => t.id === s.teacher_id) : undefined;
+                    return (
+                      <option key={s.id} value={s.id}>
+                        {nameOf(s)} ({s.level}){current ? ` · ${copy.users.currentTeacher} ${nameOf(current)}` : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
+              <button type="submit" className={BUTTON_GHOST}>{copy.common.save}</button>
+            </form>
+          ) : null}
+        </section>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className={CARD}>

@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
-import { addMonths, renewalWindow } from "@/lib/auth/access";
+import { addMonths } from "@/lib/auth/access";
 import { requireSuperadmin } from "@/lib/auth/dal";
 import { logActivity } from "@/lib/auth/security";
 import { LEVEL_CODES, PAYMENT_METHODS, PLANS, type Subscription } from "@/lib/auth/types";
@@ -143,6 +143,8 @@ export async function activatePlan(formData: FormData) {
   finish(lang, returnTo, !error);
 }
 
+// Renew one month: the current plan is extended in place (so the student sees the new end date
+// at once). If there is no current plan, the last plan starts again today for one month.
 export async function renewPlan(formData: FormData) {
   const { lang, ctx, returnTo, supabase } = await begin(formData);
   const userId = targetId(formData);
@@ -152,21 +154,27 @@ export async function renewPlan(formData: FormData) {
     .from("subscriptions")
     .select("id, student_id, plan, starts_at, expires_at, notes")
     .eq("student_id", userId)
-    .order("expires_at", { ascending: false })
+    .order("starts_at", { ascending: false })
     .returns<Subscription[]>();
-  const latest = subs?.[0];
-  if (!latest) finish(lang, returnTo, false);
+  const now = Date.now();
+  const current = (subs ?? []).find((s) => Date.parse(s.starts_at) <= now && Date.parse(s.expires_at) > now);
+  const last = current ?? subs?.[0];
+  if (!last) finish(lang, returnTo, false);
 
-  const window = renewalWindow(subs ?? [], 1);
-  const { error } = await supabase.from("subscriptions").insert({
-    student_id: userId,
-    plan: latest.plan,
-    starts_at: window.startsAt.toISOString(),
-    expires_at: window.expiresAt.toISOString(),
-    activated_by: ctx.userId,
-    notes: "renewal",
-  });
-  await logActivity({ action: "admin_plan_renewed", userId: ctx.userId, email: ctx.email, meta: { target: userId, plan: latest.plan } });
+  const { error } = current
+    ? await supabase
+        .from("subscriptions")
+        .update({ expires_at: addMonths(new Date(current.expires_at), 1).toISOString() })
+        .eq("id", current.id)
+    : await supabase.from("subscriptions").insert({
+        student_id: userId,
+        plan: last.plan,
+        starts_at: new Date(now).toISOString(),
+        expires_at: addMonths(new Date(now), 1).toISOString(),
+        activated_by: ctx.userId,
+        notes: "renewal",
+      });
+  await logActivity({ action: "admin_plan_renewed", userId: ctx.userId, email: ctx.email, meta: { target: userId, plan: last.plan } });
   finish(lang, returnTo, !error);
 }
 
@@ -259,7 +267,8 @@ export async function createAccount(formData: FormData) {
   const months = Number.parseInt(str(formData, "months") || "1", 10);
   const startRaw = str(formData, "startsAt");
   const teacherOk = teacherRaw === "" || UUID_RE.test(teacherRaw);
-  const planOk = plan === null || (DATE_RE.test(startRaw) && months >= 1 && months <= MAX_MONTHS);
+  // Every student account starts with a paid plan; teachers have none.
+  const planOk = role === "teacher" || (plan !== null && DATE_RE.test(startRaw) && months >= 1 && months <= MAX_MONTHS);
   if (!fullName || !EMAIL_RE.test(email) || !validPassword(password) || !role || !level || !teacherOk || !planOk) {
     redirect(`${newPage}?status=error`);
   }

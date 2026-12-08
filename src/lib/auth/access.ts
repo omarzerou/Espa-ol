@@ -42,13 +42,6 @@ export function computeAccess(subscriptions: readonly Subscription[], now = new 
   return { status: "none", plan: null, expiresAt: null, daysLeft: null, expiringSoon: false };
 }
 
-// A renewal starts when the current plan ends (or now, if it already ended) and lasts whole months.
-export function renewalWindow(subscriptions: readonly Subscription[], months: number, now = new Date()) {
-  const lastEnd = Math.max(0, ...subscriptions.map((s) => Date.parse(s.expires_at)));
-  const start = new Date(Math.max(lastEnd, now.getTime()));
-  return { startsAt: start, expiresAt: addMonths(start, months) };
-}
-
 export function addMonths(date: Date, months: number): Date {
   const result = new Date(date.getTime());
   const day = result.getUTCDate();

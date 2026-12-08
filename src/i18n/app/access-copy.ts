@@ -17,6 +17,8 @@ const AR = {
     title: "خطتكِ مفعّلة",
     until: "صالحة حتى",
     soon: "تنتهي خطتكِ خلال {days} أيام. جدّديها عبر واتساب حتى لا يتوقف وصولكِ.",
+    soonOne: "تنتهي خطتكِ خلال يوم واحد. جدّديها عبر واتساب حتى لا يتوقف وصولكِ.",
+    soonTwo: "تنتهي خطتكِ خلال يومين. جدّديها عبر واتساب حتى لا يتوقف وصولكِ.",
     lessonsSoon: "دروسكِ ستظهر هنا قريباً.",
   },
   teacher: {
@@ -49,6 +51,8 @@ const ES: AccessCopy = {
     title: "Tu plan está activo",
     until: "Válido hasta el",
     soon: "Tu plan termina en {days} días. Renuévalo por WhatsApp para no perder el acceso.",
+    soonOne: "Tu plan termina en 1 día. Renuévalo por WhatsApp para no perder el acceso.",
+    soonTwo: "Tu plan termina en 2 días. Renuévalo por WhatsApp para no perder el acceso.",
     lessonsSoon: "Tus lecciones aparecerán aquí muy pronto.",
   },
   teacher: {

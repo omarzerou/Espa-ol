@@ -2,7 +2,7 @@ import base from "@/components/sections/how-it-works/how.module.css";
 import { WhatsappButton } from "@/components/whatsapp-button";
 import { CARD } from "@/components/ui/styles";
 import type { Locale } from "@/i18n/config";
-import { ACCESS_COPY } from "@/i18n/app/access-copy";
+import { ACCESS_COPY, type AccessCopy } from "@/i18n/app/access-copy";
 import type { Access } from "@/lib/auth/access";
 import { formatDate } from "@/lib/format";
 
@@ -59,7 +59,7 @@ export function AccessScreen({ lang, name, access, whatsappNumber }: AccessScree
           </p>
           {access.expiringSoon ? (
             <div className="mt-5 rounded-2xl bg-peach px-4 py-3 text-[14.5px] text-peach-ink" role="status">
-              <p>{copy.active.soon.replace("{days}", String(access.daysLeft ?? 0))}</p>
+              <p>{expiryWarning(copy, access.daysLeft ?? 0)}</p>
               <div>{whatsapp(copy.whatsappRenew)}</div>
             </div>
           ) : null}
@@ -67,4 +67,11 @@ export function AccessScreen({ lang, name, access, whatsappNumber }: AccessScree
       ) : null}
     </div>
   );
+}
+
+// Arabic has a dual ("two days"), so 1 and 2 get their own sentences.
+function expiryWarning(copy: AccessCopy, days: number): string {
+  if (days <= 1) return copy.active.soonOne;
+  if (days === 2) return copy.active.soonTwo;
+  return copy.active.soon.replace("{days}", String(days));
 }

@@ -22,12 +22,13 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[lang]/a
   return (
     <>
       <PageHeader title={copy.overview.title} />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label={copy.overview.students} value={students.length} />
         <StatCard label={copy.overview.activeBasic} value={active.filter((p) => p.access.plan === "basic").length} />
         <StatCard label={copy.overview.activePro} value={active.filter((p) => p.access.plan === "pro").length} />
         <StatCard label={copy.overview.expiring} value={expiring.length} tone={expiring.length ? "warn" : "default"} />
         <StatCard label={copy.overview.expired} value={students.filter((p) => p.access.status === "expired").length} />
+        <StatCard label={copy.overview.pending} value={students.filter((p) => p.access.status === "none").length} tone={students.some((p) => p.access.status === "none") ? "warn" : "default"} />
         <StatCard label={copy.overview.teachers} value={people.filter((p) => p.role === "teacher").length} />
       </div>
 
