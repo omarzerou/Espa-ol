@@ -42,7 +42,8 @@ export function ShellFrame({ initialCollapsed, hoverExpand = false, backdrop = f
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === "b" && (event.metaKey || event.ctrlKey)) {
+      // Autofill and some synthetic events fire keydown without a key.
+      if (typeof event.key === "string" && event.key.toLowerCase() === "b" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         toggle();
       }
