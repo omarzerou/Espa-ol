@@ -1,27 +1,20 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChallengeCard, ReviewCard } from "@/components/practice/home-cards";
-import { challengeDoneToday, countDueReview, practiceLessonIds } from "@/lib/student/practice";
-import { getWordAudio } from "@/lib/content/media";
-import { SpeechProvider } from "@/lib/practice/speech";
 import { AccessScreen, expiryWarning } from "@/components/student/access-screen";
 import { JoinButton } from "@/components/student/join-button";
 import { Countdown } from "@/components/student/learn/countdown";
-import { AchievementsCard, ContinueCard, fill, StatTile, StreakTile, WordCard } from "@/components/student/learn/dashboard-cards";
-import { ScrollToHash } from "@/components/student/learn/scroll-to-hash";
+import { ContinueCard, fill } from "@/components/student/learn/dashboard-cards";
 import { enter, HomeBackdrop, LessonRoad, ProgressPill, ResumeCard, V2_TILE } from "@/components/student/learn/home-v2";
 import magicStyles from "@/components/student/learn/magic.module.css";
 import { Icon } from "@/components/app-shell/icons";
 import styles from "@/components/student/learn/learn.module.css";
 import { LocalTime } from "@/components/ui/local-time";
 import { WhatsappButton } from "@/components/whatsapp-button";
-import { wordOfTheDay } from "@/config/words";
 import { isLocale, type Locale } from "@/i18n/config";
 import { ACCESS_COPY } from "@/i18n/app/access-copy";
 import { STUDENT_COPY } from "@/i18n/app/student-copy";
 import { getWhatsappNumber } from "@/lib/settings";
-import { getEngagement, schoolDay } from "@/lib/student/engagement";
 import { listLessons, listUpcomingLive, nextLesson, requireStudent, type LiveClassForStudent } from "@/lib/student/queries";
 
 // Per-user data read on every request: navigations here may wait for the server.
@@ -50,18 +43,12 @@ function DashboardSkeleton() {
 }
 
 async function loadDashboard(userId: string, level: Parameters<typeof listLessons>[1], pro: boolean) {
-  const now = new Date();
-  const today = schoolDay(now);
-  const [lessons, live, engagement, challengeScore, dueReview] = await Promise.all([
+  const [lessons, live] = await Promise.all([
     listLessons(userId, level),
     pro ? listUpcomingLive() : Promise.resolve([]),
-    getEngagement(userId, now),
-    challengeDoneToday(userId, today),
-    countDueReview(userId, today),
   ]);
-  const audio = await practiceLessonIds(level).then(getWordAudio);
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "numeric", hourCycle: "h23" }).format(now));
-  return { lessons, live, engagement, hour, word: wordOfTheDay(today), challengeScore, dueReview, audio };
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  return { lessons, live, hour };
 }
 
 async function StudentHome({ lang }: { lang: Locale }) {
@@ -74,7 +61,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
   const copy = STUDENT_COPY[lang];
   const accessCopy = ACCESS_COPY[lang];
   const isPro = access.plan === "pro";
-  const { lessons, live, engagement, hour, word, challengeScore, dueReview, audio } = await loadDashboard(ctx.userId, ctx.profile.level, isPro);
+  const { lessons, live, hour } = await loadDashboard(ctx.userId, ctx.profile.level, isPro);
   const next = nextLesson(lessons);
   const greeting = hour < 6 ? copy.home.greetEvening : hour < 12 ? copy.home.greetMorning : hour < 20 ? copy.home.greetAfternoon : copy.home.greetEvening;
   const firstName = ctx.profile.full_name.split(" ")[0];
@@ -163,25 +150,9 @@ async function StudentHome({ lang }: { lang: Locale }) {
               />
             </section>
           )}
-          <ChallengeCard lang={lang} score={challengeScore} />
-          <ReviewCard lang={lang} due={dueReview} />
-          <SpeechProvider audio={audio}><WordCard copy={copy.home} word={word} /></SpeechProvider>
         </aside>
       </div>
 
-      <section id="progreso" aria-labelledby="progreso-title" className="scroll-mt-6 space-y-4 pt-2">
-        <h2 id="progreso-title" className="text-[19px] font-bold tracking-[-0.02em] text-[#1d1d1f]">{copy.home.progressTitle}</h2>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StreakTile lang={lang} copy={copy.home} engagement={engagement} />
-          <StatTile icon="bolt" value={engagement.totalXp} label={copy.home.xp} />
-          <StatTile icon="book" value={done} label={copy.home.lessonsDone} />
-        </div>
-      </section>
-
-      <div id="logros" className="scroll-mt-6">
-        <AchievementsCard copy={copy.home} names={copy.achievements} engagement={engagement} />
-      </div>
-      <ScrollToHash />
     </div>
   );
 }

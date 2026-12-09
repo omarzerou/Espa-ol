@@ -46,8 +46,9 @@ async function StudentShell({ lang, children }: { lang: Locale; children: React.
       accountLabel={nav.account}
       nav={[
         { href: `/${lang}/app`, label: nav.home, icon: "home", exact: true },
-        { href: `/${lang}/app#progreso`, label: nav.progress, icon: "flame" },
-        { href: `/${lang}/app#logros`, label: nav.achievements, icon: "trophy" },
+        // Hidden until streak and achievements have their own page; then point these at it:
+        // { href: `/${lang}/app/progreso`, label: nav.progress, icon: "flame" },
+        // { href: `/${lang}/app/logros`, label: nav.achievements, icon: "trophy" },
         ...sections,
       ]}
       tabs={[{ href: `/${lang}/app`, label: nav.home, icon: "home", exact: true }, ...sections]}
