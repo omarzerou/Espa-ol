@@ -1,11 +1,11 @@
 "use client";
-import { speakSpanish, useSpeechSupported } from "@/lib/practice/speech";
+import { useSpeaker } from "@/lib/practice/speech";
 
-/** Reads a Spanish word aloud with the browser's voice. Hidden where speech is unavailable. */
+/** Plays a Spanish word: the teacher's recording, or the browser voice. Hidden when neither exists. */
 export function SpeakButton({ text, label, className = "" }: { text: string; label: string; className?: string }) {
-  const supported = useSpeechSupported();
-  if (!supported) return null;
-  const speak = () => speakSpanish(text);
+  const { speak: say, canSpeak } = useSpeaker();
+  if (!canSpeak(text)) return null;
+  const speak = () => say(text);
 
   return (
     <button

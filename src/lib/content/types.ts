@@ -90,7 +90,7 @@ export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 export const ALLOWED_MIME: Record<FileKind, readonly string[]> = {
   video: ["video/mp4", "video/webm"],
   pdf: ["application/pdf"],
-  audio: ["audio/mpeg", "audio/mp4", "audio/wav", "audio/ogg"],
+  audio: ["audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/wav", "audio/x-wav", "audio/ogg", "audio/webm"],
   image: ["image/jpeg", "image/png", "image/webp", "image/gif"],
 };
 

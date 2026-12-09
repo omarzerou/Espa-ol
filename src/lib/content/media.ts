@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { audioKey, type AudioMap } from "./audio";
 import { MEDIA_BUCKET, type LessonFile } from "./types";
 
 const SIGNED_URL_SECONDS = 60 * 60;
@@ -36,6 +37,36 @@ export async function getSignedLessonFiles(lessonId: string): Promise<SignedFile
     const url = byPath.get(f.path);
     return url ? [{ ...f, url }] : [];
   });
+}
+
+/** Audio files of the given lessons, keyed by the word in their name (RLS decides which lessons). */
+export async function getWordAudio(lessonIds: readonly string[]): Promise<AudioMap> {
+  if (lessonIds.length === 0) return {};
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("lesson_files")
+    .select("path, name")
+    .in("lesson_id", lessonIds.slice(0, 200))
+    .eq("kind", "audio")
+    .limit(500)
+    .returns<{ path: string; name: string }[]>();
+  const files = data ?? [];
+  if (files.length === 0) return {};
+  const { data: signed, error } = await createAdminClient()
+    .storage.from(MEDIA_BUCKET)
+    .createSignedUrls(files.map((f) => f.path), SIGNED_URL_SECONDS);
+  if (error) {
+    console.error("signing word audio failed:", error.message);
+    return {};
+  }
+  const byPath = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+  const map: AudioMap = {};
+  for (const f of files) {
+    const url = byPath.get(f.path);
+    const key = audioKey(f.name);
+    if (url && key && !map[key]) map[key] = url;
+  }
+  return map;
 }
 
 export function formatBytes(bytes: number): string {

@@ -6,6 +6,8 @@ import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { isLocale, type Locale } from "@/i18n/config";
 import { PRACTICE_COPY } from "@/i18n/app/practice-copy";
 import { availableGames, buildGame, GAMES, type Game } from "@/lib/practice/build";
+import { getWordAudio } from "@/lib/content/media";
+import { SpeechProvider } from "@/lib/practice/speech";
 import { getWhatsappNumber } from "@/lib/settings";
 import { getPracticeLesson } from "@/lib/student/practice";
 import { lessonTitle, requireStudent } from "@/lib/student/queries";
@@ -40,8 +42,10 @@ async function LessonGame({ lang, id, game }: { lang: Locale; id: string; game: 
   if (!lesson || !availableGames(lesson.vocab, lesson.exercises).includes(game)) notFound();
   const seed = freshSeed();
   const copy = PRACTICE_COPY[lang];
+  const audio = await getWordAudio([lesson.id]);
 
   return (
+    <SpeechProvider audio={audio}>
     <PracticeRunner
       lang={lang}
       mode="lesson"
@@ -52,5 +56,6 @@ async function LessonGame({ lang, id, game }: { lang: Locale; id: string; game: 
       exitLabel={copy.back}
       seed={seed}
     />
+    </SpeechProvider>
   );
 }

@@ -59,6 +59,13 @@ export async function getPracticePool(studentId: string, level: LevelCode): Prom
   return { vocab: source.flatMap((l) => l.vocab), exercises: source.flatMap((l) => l.exercises) };
 }
 
+/** Ids of the lessons she may open (her level and below), for their recordings. */
+export async function practiceLessonIds(level: LevelCode): Promise<string[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("lessons").select("id").in("level", reviewableLevels(level));
+  return (data ?? []).map((r) => r.id as string);
+}
+
 /** Every word the student could have practised (to check what the browser reports). */
 export async function knownWords(level: LevelCode): Promise<Map<string, string>> {
   const supabase = await createClient();

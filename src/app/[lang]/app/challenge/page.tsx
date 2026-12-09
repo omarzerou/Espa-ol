@@ -10,7 +10,9 @@ import { PRACTICE_COPY } from "@/i18n/app/practice-copy";
 import { buildChallenge, hashSeed } from "@/lib/practice/build";
 import { getWhatsappNumber } from "@/lib/settings";
 import { schoolDay } from "@/lib/student/engagement";
-import { getPracticePool } from "@/lib/student/practice";
+import { getWordAudio } from "@/lib/content/media";
+import { SpeechProvider } from "@/lib/practice/speech";
+import { getPracticePool, practiceLessonIds } from "@/lib/student/practice";
 import { requireStudent } from "@/lib/student/queries";
 
 // Per-user data read on every request: navigations here may wait for the server.
@@ -33,7 +35,10 @@ async function Challenge({ lang }: { lang: Locale }) {
   }
   const copy = PRACTICE_COPY[lang].challenge;
   const today = schoolDay(new Date());
-  const pool = await getPracticePool(ctx.userId, ctx.profile.level);
+  const [pool, audio] = await Promise.all([
+    getPracticePool(ctx.userId, ctx.profile.level),
+    practiceLessonIds(ctx.profile.level).then(getWordAudio),
+  ]);
   // Same five questions all day for her; new ones tomorrow.
   const seed = hashSeed(`${ctx.userId}:${today}`);
   const questions = buildChallenge(pool.vocab, pool.exercises, seed);
@@ -48,6 +53,8 @@ async function Challenge({ lang }: { lang: Locale }) {
     );
   }
   return (
-    <PracticeRunner lang={lang} mode="challenge" title={copy.title} questions={questions} exitHref={`/${lang}/app`} exitLabel={copy.back} seed={seed} />
+    <SpeechProvider audio={audio}>
+      <PracticeRunner lang={lang} mode="challenge" title={copy.title} questions={questions} exitHref={`/${lang}/app`} exitLabel={copy.back} seed={seed} />
+    </SpeechProvider>
   );
 }

@@ -12,7 +12,9 @@ import { formatDate } from "@/lib/format";
 import { rng, shuffle, wordQuestion, type Question } from "@/lib/practice/build";
 import { getWhatsappNumber } from "@/lib/settings";
 import { schoolDay } from "@/lib/student/engagement";
-import { knownWords, listReviewWords, REVIEW_SESSION, type ReviewWord } from "@/lib/student/practice";
+import { getWordAudio } from "@/lib/content/media";
+import { SpeechProvider } from "@/lib/practice/speech";
+import { knownWords, listReviewWords, practiceLessonIds, REVIEW_SESSION, type ReviewWord } from "@/lib/student/practice";
 import { requireStudent } from "@/lib/student/queries";
 
 // Per-user data read on every request: navigations here may wait for the server.
@@ -30,9 +32,9 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/[
 }
 
 async function loadReview(studentId: string, level: Parameters<typeof knownWords>[0]) {
-  const [words, known] = await Promise.all([listReviewWords(studentId), knownWords(level)]);
+  const [words, known, audio] = await Promise.all([listReviewWords(studentId), knownWords(level), practiceLessonIds(level).then(getWordAudio)]);
   const today = schoolDay(new Date());
-  return { today, known, due: words.filter((w) => w.due_on <= today), later: words.filter((w) => w.due_on > today), seed: Date.now() % 2 ** 31 };
+  return { today, known, audio, due: words.filter((w) => w.due_on <= today), later: words.filter((w) => w.due_on > today), seed: Date.now() % 2 ** 31 };
 }
 
 /** Each due word once, alternating direction; distractors come from all her lesson words. */
@@ -50,15 +52,18 @@ async function Review({ lang, start }: { lang: Locale; start: boolean }) {
     return <AccessScreen lang={lang} name={ctx.profile.full_name} access={access} whatsappNumber={await getWhatsappNumber()} />;
   }
   const copy = PRACTICE_COPY[lang].review;
-  const { due, later, known, seed } = await loadReview(ctx.userId, ctx.profile.level);
+  const { due, later, known, seed, audio } = await loadReview(ctx.userId, ctx.profile.level);
 
   if (start && due.length > 0) {
     return (
-      <PracticeRunner lang={lang} mode="review" title={copy.title} questions={reviewQuestions(due, known, seed)} exitHref={`/${lang}/app/review`} exitLabel={copy.back} seed={seed} />
+      <SpeechProvider audio={audio}>
+        <PracticeRunner lang={lang} mode="review" title={copy.title} questions={reviewQuestions(due, known, seed)} exitHref={`/${lang}/app/review`} exitLabel={copy.back} seed={seed} />
+      </SpeechProvider>
     );
   }
 
   return (
+    <SpeechProvider audio={audio}>
     <div className="mx-auto max-w-xl space-y-4 py-4">
       <header className={`${styles.hero} rounded-[32px] p-6 ring-1 ring-rose-100`}>
         <h1 className={`${styles.display} text-[28px] md:text-[34px]`}>{copy.title}</h1>
@@ -74,6 +79,7 @@ async function Review({ lang, start }: { lang: Locale; start: boolean }) {
       {due.length > 0 ? <WordList lang={lang} title={copy.due} words={due} /> : null}
       {later.length > 0 ? <WordList lang={lang} title={copy.later} words={later} showDate /> : null}
     </div>
+    </SpeechProvider>
   );
 }
 

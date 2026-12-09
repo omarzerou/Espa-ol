@@ -9,7 +9,9 @@ import { CONTENT_COPY } from "@/i18n/app/content-copy";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import { deleteFile, deleteLesson, saveLessonBody, saveLessonExercises, saveLessonMeta, saveLessonVideo, saveLessonVocab } from "@/lib/content/actions";
 import { getLessonAdmin } from "@/lib/content/admin-queries";
+import { audioKey } from "@/lib/content/audio";
 import { exercisesToText, vocabToText } from "@/lib/content/format";
+import type { LessonFile, VocabItem } from "@/lib/content/types";
 import { formatBytes } from "@/lib/content/media";
 import { pick } from "@/lib/content/types";
 import { formatDateTime } from "@/lib/format";
@@ -104,6 +106,7 @@ export default async function LessonEditorPage({ params, searchParams }: PagePro
         <section id="files" className={`${CARD} scroll-mt-20 space-y-3`}>
           <h2 className="text-[16px] font-semibold text-rose-900">{copy.files}</h2>
           <p className="text-[13px] text-muted">{copy.filesIntro}</p>
+          <p className="rounded-2xl bg-rose-50/70 px-4 py-3 text-[13px] text-rose-900">🎙️ {copy.wordAudioHint}</p>
           <p className="text-[12.5px] text-subtle">{copy.storageNote}</p>
           <Uploader
             lang={lang}
@@ -149,6 +152,7 @@ export default async function LessonEditorPage({ params, searchParams }: PagePro
         <form id="vocab" action={saveLessonVocab} className={`${CARD} scroll-mt-20 space-y-3`}>
           <h2 className="text-[16px] font-semibold text-rose-900">{copy.vocab} <span className="text-[13px] font-normal text-subtle">({lesson.vocab.length})</span></h2>
           <p className="text-[12.5px] text-subtle">{copy.vocabHint}</p>
+          {lesson.vocab.length > 0 ? <WordAudioStatus vocab={lesson.vocab} files={files} labels={{ with: copy.wordsWithAudio, without: copy.wordsWithoutAudio }} /> : null}
           {hidden}
           <textarea name="vocab" rows={10} defaultValue={vocabToText(lesson.vocab)} dir="auto" className={TEXTAREA} placeholder="hola | مرحبا" />
           <button type="submit" className={BUTTON_SMALL}>{copy.save}</button>
@@ -179,5 +183,21 @@ export default async function LessonEditorPage({ params, searchParams }: PagePro
         </form>
       </div>
     </>
+  );
+}
+
+function WordAudioStatus({ vocab, files, labels }: { vocab: VocabItem[]; files: LessonFile[]; labels: { with: string; without: string } }) {
+  const recorded = new Set(files.filter((f) => f.kind === "audio").map((f) => audioKey(f.name)));
+  const withAudio = vocab.filter((v) => recorded.has(audioKey(v.es)));
+  const without = vocab.filter((v) => !recorded.has(audioKey(v.es)));
+  return (
+    <div className="grid gap-2 text-[12.5px] sm:grid-cols-2">
+      <p className="rounded-xl bg-mint/60 px-3 py-2 text-mint-ink">
+        🎙️ {labels.with} ({withAudio.length}){withAudio.length ? ": " : ""}<span dir="ltr">{withAudio.map((v) => v.es).join(", ")}</span>
+      </p>
+      <p className="rounded-xl bg-surface px-3 py-2 text-muted">
+        {labels.without} ({without.length}){without.length ? ": " : ""}<span dir="ltr">{without.map((v) => v.es).join(", ")}</span>
+      </p>
+    </div>
   );
 }

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PracticeCopy } from "@/i18n/app/practice-copy";
 import type { Question } from "@/lib/practice/build";
-import { speakSpanish, useSpeechSupported } from "@/lib/practice/speech";
+import { useSpeaker } from "@/lib/practice/speech";
 import styles from "./practice.module.css";
 
 // The question screens of the practice games. They only show and collect answers; the runner
@@ -32,7 +32,8 @@ function SpeakerIcon({ className = "h-6 w-6" }: { className?: string }) {
 
 /** Spanish text with a small speaker button next to it (where speech works). */
 export function Spoken({ text, label, className = "" }: { text: string; label: string; className?: string }) {
-  const supported = useSpeechSupported();
+  const { speak: speakSpanish, canSpeak } = useSpeaker();
+  const supported = canSpeak(text);
   return (
     <span className={`inline-flex items-center gap-2 ${className}`} dir="ltr" lang="es">
       {supported ? (
@@ -55,11 +56,11 @@ interface PickViewProps {
 }
 
 export function PickView({ q, copy, selected, onSelect, revealed }: PickViewProps) {
-  const supported = useSpeechSupported();
-  const listen = q.listen && supported;
+  const { speak: speakSpanish, canSpeak } = useSpeaker();
+  const listen = q.listen && canSpeak(q.prompt);
   useEffect(() => {
     if (listen) speakSpanish(q.prompt);
-  }, [listen, q.prompt]);
+  }, [listen, q.prompt, speakSpanish]);
 
   return (
     <div className="flex flex-col gap-6">

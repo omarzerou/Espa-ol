@@ -14,7 +14,7 @@ const GAME_STICKERS: Record<Game, string> = {
 };
 
 // The "Practice" tab of a lesson: one card per game the lesson's content allows.
-export function PracticePanel({ lang, lessonId, games }: { lang: Locale; lessonId: string; games: Game[] }) {
+export function PracticePanel({ lang, lessonId, games, hasRecordings }: { lang: Locale; lessonId: string; games: Game[]; hasRecordings: boolean }) {
   const copy = PRACTICE_COPY[lang];
   if (games.length === 0) {
     return <p className="rounded-[28px] bg-white p-6 text-center text-[14.5px] text-subtle ring-1 ring-rose-100">{copy.noGames}</p>;
@@ -41,7 +41,7 @@ export function PracticePanel({ lang, lessonId, games }: { lang: Locale; lessonI
               </Link>
             </li>
           );
-          return game === "listen" ? <ListenGate key={game}>{card}</ListenGate> : card;
+          return game === "listen" ? <ListenGate key={game} hasRecordings={hasRecordings}>{card}</ListenGate> : card;
         })}
       </ul>
     </section>

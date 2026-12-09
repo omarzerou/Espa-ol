@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChallengeCard, ReviewCard } from "@/components/practice/home-cards";
-import { challengeDoneToday, countDueReview } from "@/lib/student/practice";
+import { challengeDoneToday, countDueReview, practiceLessonIds } from "@/lib/student/practice";
+import { getWordAudio } from "@/lib/content/media";
+import { SpeechProvider } from "@/lib/practice/speech";
 import { AccessScreen, expiryWarning } from "@/components/student/access-screen";
 import { JoinButton } from "@/components/student/join-button";
 import { Countdown } from "@/components/student/learn/countdown";
@@ -61,8 +63,9 @@ async function loadDashboard(userId: string, level: Parameters<typeof listLesson
     challengeDoneToday(userId, today),
     countDueReview(userId, today),
   ]);
+  const audio = await practiceLessonIds(level).then(getWordAudio);
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "numeric", hourCycle: "h23" }).format(now));
-  return { lessons, live, engagement, hour, word: wordOfTheDay(today), challengeScore, dueReview };
+  return { lessons, live, engagement, hour, word: wordOfTheDay(today), challengeScore, dueReview, audio };
 }
 
 async function StudentHome({ lang }: { lang: Locale }) {
@@ -75,7 +78,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
   const copy = STUDENT_COPY[lang];
   const accessCopy = ACCESS_COPY[lang];
   const isPro = access.plan === "pro";
-  const { lessons, live, engagement, hour, word, challengeScore, dueReview } = await loadDashboard(ctx.userId, ctx.profile.level, isPro);
+  const { lessons, live, engagement, hour, word, challengeScore, dueReview, audio } = await loadDashboard(ctx.userId, ctx.profile.level, isPro);
   const next = nextLesson(lessons);
   const greeting = hour < 6 ? copy.home.greetEvening : hour < 12 ? copy.home.greetMorning : hour < 20 ? copy.home.greetAfternoon : copy.home.greetEvening;
   const firstName = ctx.profile.full_name.split(" ")[0];
@@ -193,7 +196,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
               />
             </section>
           )}
-          <WordCard copy={copy.home} word={word} />
+          <SpeechProvider audio={audio}><WordCard copy={copy.home} word={word} /></SpeechProvider>
           <AchievementsCard copy={copy.home} names={copy.achievements} engagement={engagement} />
         </div>
       </div>

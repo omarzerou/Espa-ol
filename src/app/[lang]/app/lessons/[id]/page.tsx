@@ -9,6 +9,8 @@ import styles from "@/components/student/learn/learn.module.css";
 import { SpeakButton } from "@/components/student/learn/speak-button";
 import { PracticePanel } from "@/components/practice/practice-panel";
 import { availableGames } from "@/lib/practice/build";
+import { SpeechProvider } from "@/lib/practice/speech";
+import { audioKey, type AudioMap } from "@/lib/content/audio";
 import { BUTTON_GHOST, BUTTON_PRIMARY, BUTTON_SMALL } from "@/components/ui/styles";
 import { stickerSrc } from "@/config/avatars";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -76,11 +78,16 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
   const base = `/${lang}/app/lessons/${lesson.id}`;
   const description = lesson.description[lang] || lesson.description.es;
   const reading = lesson.body[lang] || lesson.body.es || "";
-  const readingFiles = files.filter((f) => f.kind !== "video");
+  // Audios named after a vocabulary word are that word's pronunciation, not reading material.
+  const vocabKeys = new Set(lesson.vocab.map((v) => audioKey(v.es)));
+  const wordFiles = files.filter((f) => f.kind === "audio" && vocabKeys.has(audioKey(f.name)));
+  const wordAudio: AudioMap = Object.fromEntries(wordFiles.map((f) => [audioKey(f.name), f.url]));
+  const readingFiles = files.filter((f) => f.kind !== "video" && !wordFiles.includes(f));
   const hasReading = !!reading || readingFiles.length > 0;
   const tabs = TABS.filter((k) => k !== "reading" || hasReading);
 
   return (
+    <SpeechProvider audio={wordAudio}>
     <div className="mx-auto max-w-6xl py-2">
       <nav aria-label="breadcrumb" className="text-[13px] text-subtle">
         <ol className="flex flex-wrap items-center gap-1.5">
@@ -132,7 +139,7 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
             {tab === "video" ? <VideoPanel lesson={lesson} t={t} files={files} /> : null}
             {tab === "reading" ? <ReadingPanel lang={lang} text={reading} files={readingFiles} t={t} /> : null}
             {tab === "vocab" ? <VocabPanel lesson={lesson} t={t} listen={copy.home.listen} /> : null}
-            {tab === "practice" ? <PracticePanel lang={lang} lessonId={lesson.id} games={availableGames(lesson.vocab, lesson.exercises)} /> : null}
+            {tab === "practice" ? <PracticePanel lang={lang} lessonId={lesson.id} games={availableGames(lesson.vocab, lesson.exercises)} hasRecordings={wordFiles.length > 0} /> : null}
             {tab === "notes" ? (
               <form action={saveLessonNote} className="rounded-[28px] bg-white p-5 ring-1 ring-rose-100">
                 <input type="hidden" name="lang" value={lang} />
@@ -192,6 +199,7 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
         </aside>
       </div>
     </div>
+    </SpeechProvider>
   );
 }
 
