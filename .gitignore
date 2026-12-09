@@ -42,3 +42,4 @@ next-env.d.ts
 
 # discarded design variations
 _variaciones-descartadas/
+dev.log
