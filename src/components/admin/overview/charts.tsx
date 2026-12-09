@@ -9,6 +9,7 @@ import s from "../admin.module.css";
 import { fillText } from "./shared";
 
 const BAR_MAX_PX = 150;
+const EMPTY_BAR_PX = 4;
 const PINK_GRADIENT = "linear-gradient(180deg,#F7A6C2,#D93A6F)";
 const PINK_SOFT = "rgb(217 58 111 / 0.28)";
 
@@ -46,13 +47,15 @@ export function RevenueTile({ lang, months, currency, mixedCurrency, range }: Re
           {option(12, t.range12)}
         </div>
       </TileHeader>
-      {max === 0 ? (
-        <p className="flex h-[190px] items-center justify-center text-center text-[13.5px] text-subtle">{t.noPayments}</p>
-      ) : (
+      {/* Bars always show; months without income keep a thin stub on the baseline. */}
+      <div className="relative">
+        {max === 0 ? (
+          <p className="absolute inset-x-0 top-[45%] text-center text-[13px] text-subtle">{t.noPayments}</p>
+        ) : null}
         <div className={`flex items-end ${wide ? "gap-1 sm:gap-2" : "gap-2.5"}`}>
           {months.map((m, i) => {
             const current = i === months.length - 1;
-            const height = m.total > 0 ? Math.max(6, Math.round((m.total / max) * BAR_MAX_PX)) : 0;
+            const height = m.total > 0 ? Math.max(6, Math.round((m.total / max) * BAR_MAX_PX)) : EMPTY_BAR_PX;
             const date = new Date(m.month);
             return (
               <div key={m.month} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
@@ -74,7 +77,7 @@ export function RevenueTile({ lang, months, currency, mixedCurrency, range }: Re
             );
           })}
         </div>
-      )}
+      </div>
       {mixedCurrency ? <p className="text-[11.5px] text-subtle">{fillText(t.mixedCurrency, { currency })}</p> : null}
     </Tile>
   );
