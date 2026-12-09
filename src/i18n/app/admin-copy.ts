@@ -106,6 +106,8 @@ const ES = {
     noAlerts: "Todo en orden: no hay avisos.",
     noLink: "Clase sin enlace",
     noLinkDetail: "«{title}» empieza el {date}",
+    menuOpen: "Abrir menú",
+    menuClose: "Cerrar menú",
   },
   users: {
     title: "Usuarios",
@@ -348,6 +350,8 @@ const AR: AdminCopy = {
     noAlerts: "كل شيء على ما يرام: لا توجد تنبيهات.",
     noLink: "حصة بدون رابط",
     noLinkDetail: "«{title}» تبدأ في {date}",
+    menuOpen: "فتح القائمة",
+    menuClose: "إغلاق القائمة",
   },
   users: {
     title: "المستخدمات",

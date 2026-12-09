@@ -1,26 +1,29 @@
 /* Glass look of the superadmin panel (Admin V1 design). Admin-only: nothing here leaks
    into the student or teacher areas. */
 
-/* Soft pink / lilac / peach backdrop behind every admin page. It stretches over the
-   padding of the shell's <main> so the gradient reaches the edges. */
+/* Soft pink / lilac / peach backdrop: the whole admin page sits on it. */
 .backdrop {
   position: relative;
   isolation: isolate;
-  min-height: 100%;
-  margin: -1rem -1rem -8rem;
-  padding: 1rem 1rem 8rem;
+  min-height: 100dvh;
   background: linear-gradient(160deg, #fbf1f5 0%, #f4eef8 50%, #fff3ea 100%);
-  overflow: hidden;
+  overflow-x: clip;
+  color: #1d1d1f;
+}
+/* Page area: clear of the 64px rail (20px from the edge), as in the design. */
+.main {
+  position: relative;
+  max-width: 1440px;
+  padding: 20px 16px 64px;
 }
 @media (min-width: 768px) {
-  .backdrop {
-    margin: -1.5rem -2rem -2.5rem;
-    padding: 1.5rem 2rem 2.5rem;
-    border-radius: 0 0 22px 22px;
+  .main {
+    padding-block: 48px 64px;
+    padding-inline: 124px 56px;
   }
 }
 .blob {
-  position: absolute;
+  position: fixed;
   z-index: -1;
   border-radius: 999px;
   pointer-events: none;

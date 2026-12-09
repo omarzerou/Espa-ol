@@ -7,14 +7,15 @@ import s from "./admin.module.css";
 
 // Small building blocks shared by the admin pages (glass style of the Admin V1 design).
 
-/** Pink / lilac / peach backdrop with blurred blobs; wraps every admin page. */
-export function AdminBackdrop({ children }: { children: ReactNode }) {
+/** Whole admin page: pink / lilac / peach backdrop with blurred blobs, the rail and the content. */
+export function AdminBackdrop({ rail, children }: { rail: ReactNode; children: ReactNode }) {
   return (
     <div className={s.backdrop}>
       <div aria-hidden="true" className={`${s.blob} ${s.blobPink}`} />
       <div aria-hidden="true" className={`${s.blob} ${s.blobLilac}`} />
       <div aria-hidden="true" className={`${s.blob} ${s.blobPeach}`} />
-      {children}
+      {rail}
+      <main className={s.main}>{children}</main>
     </div>
   );
 }
@@ -62,8 +63,8 @@ export function PageHeader({ title, subtitle, pills, children }: { title: string
     <div className={`${s.fadeUp} flex flex-wrap items-end justify-between gap-4 pb-6 pt-1`}>
       <div className="flex min-w-0 flex-col gap-1.5">
         {pills ? <div className="flex flex-wrap gap-2">{pills}</div> : null}
-        <h1 className="text-[30px] font-bold leading-[1.05] tracking-[-0.035em] text-ink md:text-[40px]">{title}</h1>
-        {subtitle ? <p className="text-[15px] text-muted md:text-[16px]">{subtitle}</p> : null}
+        <h1 className="text-[34px] font-bold leading-[1.03] tracking-[-0.04em] text-ink md:text-[48px]">{title}</h1>
+        {subtitle ? <p className="text-[16px] text-[#6e6e73]">{subtitle}</p> : null}
       </div>
       {children}
     </div>
