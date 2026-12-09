@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { signedPhotoUrl } from "@/lib/account/photo";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell/app-shell";
+import type { NavItem } from "@/components/app-shell/nav-links";
 import { MaintenanceScreen } from "@/components/maintenance";
 import { getPublicSettings } from "@/lib/public-settings";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -27,6 +28,12 @@ async function StudentShell({ lang, children }: { lang: Locale; children: React.
   const [ctx, settings] = await Promise.all([requireUser(lang), getPublicSettings()]);
   const copy = ACCESS_COPY[lang];
   const nav = STUDENT_COPY[lang].nav;
+  const sections: NavItem[] = [
+    { href: `/${lang}/app/lessons`, label: nav.lessons, icon: "book" },
+    { href: `/${lang}/app/live`, label: nav.live, icon: "live" },
+    { href: `/${lang}/app/games`, label: nav.games, icon: "gamepad", also: [`/${lang}/app/challenge`] },
+    { href: `/${lang}/app/review`, label: nav.review, icon: "refresh" },
+  ];
   return (
     <AppShell
       lang={lang}
@@ -39,11 +46,11 @@ async function StudentShell({ lang, children }: { lang: Locale; children: React.
       accountLabel={nav.account}
       nav={[
         { href: `/${lang}/app`, label: nav.home, icon: "home", exact: true },
-        { href: `/${lang}/app/lessons`, label: nav.lessons, icon: "book" },
-        { href: `/${lang}/app/live`, label: nav.live, icon: "live" },
-        { href: `/${lang}/app/games`, label: nav.games, icon: "gamepad", also: [`/${lang}/app/challenge`] },
-        { href: `/${lang}/app/review`, label: nav.review, icon: "refresh" },
+        { href: `/${lang}/app#progreso`, label: nav.progress, icon: "flame" },
+        { href: `/${lang}/app#logros`, label: nav.achievements, icon: "trophy" },
+        ...sections,
       ]}
+      tabs={[{ href: `/${lang}/app`, label: nav.home, icon: "home", exact: true }, ...sections]}
     >
       {settings.maintenance ? <MaintenanceScreen lang={lang} message={settings.maintenanceMessage} /> : children}
     </AppShell>

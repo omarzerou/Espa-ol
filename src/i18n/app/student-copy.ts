@@ -3,7 +3,7 @@ import type { PluralForms } from "@/i18n/plural";
 
 // Texts of the student panel (lessons and live classes).
 const AR = {
-  nav: { home: "الرئيسية", lessons: "الدروس", review: "مراجعة", live: "الحصص المباشرة", games: "ألعاب", account: "حسابي", progress: "السلسلة والتقدّم", achievements: "الإنجازات", language: "اللغة" },
+  nav: { home: "الرئيسية", lessons: "الدروس", review: "مراجعة", live: "الحصص المباشرة", games: "ألعاب", account: "حسابي", progress: "السلسلة والتقدّم", achievements: "الإنجازات" },
   home: {
     progress: "تقدّمكِ",
     of: "من",
@@ -120,7 +120,7 @@ const AR = {
 export type StudentCopy = typeof AR;
 
 const ES: StudentCopy = {
-  nav: { home: "Inicio", lessons: "Lecciones", review: "Repasar", live: "Directos", games: "Juegos", account: "Mi cuenta", progress: "Racha y progreso", achievements: "Logros", language: "Idioma" },
+  nav: { home: "Inicio", lessons: "Lecciones", review: "Repasar", live: "Directos", games: "Juegos", account: "Mi cuenta", progress: "Racha y progreso", achievements: "Logros" },
   home: {
     progress: "Tu progreso",
     of: "de",

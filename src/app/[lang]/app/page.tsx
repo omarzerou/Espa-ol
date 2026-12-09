@@ -9,6 +9,7 @@ import { AccessScreen, expiryWarning } from "@/components/student/access-screen"
 import { JoinButton } from "@/components/student/join-button";
 import { Countdown } from "@/components/student/learn/countdown";
 import { AchievementsCard, ContinueCard, fill, StatTile, StreakTile, WordCard } from "@/components/student/learn/dashboard-cards";
+import { ScrollToHash } from "@/components/student/learn/scroll-to-hash";
 import { enter, HomeBackdrop, LessonRoad, ProgressPill, ResumeCard, V2_TILE } from "@/components/student/learn/home-v2";
 import magicStyles from "@/components/student/learn/magic.module.css";
 import { Icon } from "@/components/app-shell/icons";
@@ -180,6 +181,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
       <div id="logros" className="scroll-mt-6">
         <AchievementsCard copy={copy.home} names={copy.achievements} engagement={engagement} />
       </div>
+      <ScrollToHash />
     </div>
   );
 }
