@@ -11,8 +11,10 @@ export default async function Page({ params, searchParams }: PageProps<"/[lang]/
   if (!isLocale(lang)) notFound();
   const { status } = await searchParams;
   return (
-    <Suspense fallback={null}>
-      <AccountPage lang={lang} status={status} />
-    </Suspense>
+    <div className="w-full max-w-4xl">
+      <Suspense fallback={null}>
+        <AccountPage lang={lang} status={status} />
+      </Suspense>
+    </div>
   );
 }

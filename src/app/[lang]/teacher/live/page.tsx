@@ -31,7 +31,7 @@ export default async function TeacherLivePage({ params, searchParams }: PageProp
   const base = `/${lang}/teacher/live`;
 
   return (
-    <>
+    <div className="w-full max-w-4xl">
       <PageHeader title={copy.title} />
       {status === "saved" ? <p role="status" className="mb-4 rounded-2xl bg-mint px-4 py-3 text-[14px] text-mint-ink">{copy.saved}</p> : null}
       {status === "error" ? <p role="alert" className="mb-4 rounded-2xl bg-rose-50 px-4 py-3 text-[14px] text-rose-800 ring-1 ring-rose-200">{copy.error}</p> : null}
@@ -58,7 +58,7 @@ export default async function TeacherLivePage({ params, searchParams }: PageProp
           <ClassList lang={lang} classes={past} editable={false} />
         </section>
       ) : null}
-    </>
+    </div>
   );
 }
 

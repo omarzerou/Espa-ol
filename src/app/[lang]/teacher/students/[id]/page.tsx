@@ -47,8 +47,8 @@ export default async function TeacherStudentPage({ params, searchParams }: PageP
   ];
 
   return (
-    <>
-      <Link href={`/${lang}/teacher`} className="text-[13.5px] text-rose-700 hover:underline">
+    <div className="w-full max-w-4xl">
+      <Link href={`/${lang}/teacher/students`} className="text-[13.5px] text-rose-700 hover:underline">
         <span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {copy.back}
       </Link>
 
@@ -114,6 +114,6 @@ export default async function TeacherStudentPage({ params, searchParams }: PageP
           <button type="submit" className={BUTTON_SMALL}>{copy.saveNote}</button>
         </form>
       </section>
-    </>
+    </div>
   );
 }

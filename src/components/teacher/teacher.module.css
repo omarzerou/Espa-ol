@@ -1,0 +1,419 @@
+/* Teacher panel, "Profesor V1" design: soft pink/lilac/peach backdrop, a glass rail that opens on
+   hover, glass tiles. Logical properties everywhere so Arabic (RTL) mirrors on its own. */
+
+.page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: #1d1d1f;
+  background: linear-gradient(160deg, #fbf1f5 0%, #f4eef8 50%, #fff3ea 100%);
+}
+
+.blob {
+  position: fixed;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.blobPink {
+  inset-inline-start: -140px;
+  top: 160px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, #f7a6c2 0%, rgb(255 255 255 / 0) 70%);
+  opacity: 0.55;
+}
+.blobLilac {
+  inset-inline-end: -120px;
+  top: -100px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #c9b6f2 0%, rgb(255 255 255 / 0) 70%);
+  opacity: 0.5;
+}
+.blobPeach {
+  inset-inline-end: 200px;
+  bottom: -160px;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, #ffc9a8 0%, rgb(255 255 255 / 0) 70%);
+  opacity: 0.6;
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgb(20 20 40 / 0.07);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -20px rgb(120 40 80 / 0.25);
+}
+
+/* ---------- Rail (desktop) ---------- */
+
+.rail {
+  position: fixed;
+  z-index: 40;
+  inset-inline-start: 20px;
+  top: 24px;
+  bottom: 24px;
+  max-height: 560px;
+  width: 64px;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 32px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  transition: width 0.55s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.45s;
+}
+@media (min-width: 768px) {
+  .rail {
+    display: flex;
+  }
+}
+.rail:hover,
+.rail:focus-within {
+  width: 232px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 30px 60px -22px rgb(120 40 80 / 0.38);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 40px;
+  margin-bottom: 10px;
+  border-radius: 13px;
+}
+
+.label {
+  opacity: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  transform: translateX(-14px);
+  filter: blur(4px);
+  transition: opacity 0.3s, transform 0.45s cubic-bezier(0.34, 1.5, 0.5, 1), filter 0.3s;
+}
+:global([dir="rtl"]) .label {
+  transform: translateX(14px);
+}
+.rail:hover .label,
+.rail:focus-within .label {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.item {
+  height: 44px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #3a3a3c;
+  overflow: hidden;
+  transition: background 0.2s, color 0.2s, transform 0.45s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+.item svg {
+  flex: 0 0 auto;
+  color: #8e8e93;
+  transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.5, 1), color 0.2s;
+}
+.item:hover {
+  background: rgb(0 0 0 / 0.05);
+  color: #1d1d1f;
+}
+.item:hover svg {
+  transform: scale(1.12);
+  color: #c72e63;
+}
+.item:focus-visible {
+  outline: 2px solid #d93a6f;
+  outline-offset: 2px;
+}
+.rail:hover .item,
+.rail:focus-within .item {
+  transform: translateX(4px);
+}
+:global([dir="rtl"]) .rail:hover .item,
+:global([dir="rtl"]) .rail:focus-within .item {
+  transform: translateX(-4px);
+}
+.itemActive,
+.itemActive:hover {
+  background: rgb(217 58 111 / 0.14);
+  color: #c72e63;
+  font-weight: 600;
+}
+.itemActive svg {
+  color: #c72e63;
+}
+
+.railFoot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ---------- Logo with eyes ---------- */
+
+.logo {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #f2f2f5, #e4e4e9);
+  box-shadow: 0 1px 0 #fff inset, 0 4px 10px -6px rgb(0 0 0 / 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.4s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.brand:hover .logo,
+.brand:focus-visible .logo {
+  transform: scale(1.1) rotate(-5deg);
+}
+.face {
+  position: relative;
+  width: 30px;
+  height: 20px;
+  border-radius: 10px;
+  background: #1d1d1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.eyes {
+  display: flex;
+  gap: 6px;
+  transition: transform 0.12s ease-out;
+}
+.eye {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #fff;
+  box-sizing: border-box;
+  animation: blink 5s infinite;
+  transition: width 0.2s, height 0.2s, border-radius 0.2s, background 0.2s;
+}
+.brand:hover .eye {
+  animation: none;
+  width: 7px;
+  height: 4px;
+  background: transparent;
+  border: 2px solid #fff;
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+}
+.blush {
+  position: absolute;
+  bottom: 4px;
+  width: 5px;
+  height: 3px;
+  border-radius: 999px;
+  background: #ff8fb1;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.mouth {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%) scale(0.6);
+  color: #fff;
+  font-size: 9px;
+  line-height: 9px;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.3s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.brand:hover .blush {
+  opacity: 0.95;
+}
+.brand:hover .mouth {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* ---------- Main column ---------- */
+
+.main {
+  position: relative;
+  padding: 16px 16px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1280px;
+}
+@media (min-width: 768px) {
+  .main {
+    padding-block: 40px 56px;
+    padding-inline: 124px 40px;
+    gap: 24px;
+  }
+}
+@media (min-width: 1280px) {
+  .main {
+    padding-inline-end: 56px;
+  }
+}
+
+/* Mobile top bar. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 0 0 22px 22px;
+}
+@media (min-width: 768px) {
+  .topbar {
+    display: none;
+  }
+}
+
+/* ---------- Tiles ---------- */
+
+.tile {
+  background: rgb(255 255 255 / 0.55);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 14px 34px -18px rgb(120 40 80 / 0.25);
+  border-radius: 26px;
+  min-width: 0;
+  animation: up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+.tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 22px 40px -18px rgb(120 40 80 / 0.25);
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(120deg, #4a1026 0%, #8a1f4c 60%, #d93a6f 130%);
+  border-color: transparent;
+}
+:global([dir="rtl"]) .hero {
+  background: linear-gradient(240deg, #4a1026 0%, #8a1f4c 60%, #d93a6f 130%);
+}
+.hero:hover {
+  transform: perspective(900px) rotateX(1.5deg) rotateY(-2deg) translateY(-3px);
+}
+
+.pulse {
+  animation: ring 3s ease-in-out infinite;
+}
+
+.btn {
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.btn:hover {
+  transform: scale(1.05);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+
+.go .arrow {
+  display: inline-block;
+  transition: transform 0.3s;
+}
+.go:hover .arrow {
+  transform: translateX(5px);
+}
+:global([dir="rtl"]) .go .arrow {
+  transform: scaleX(-1);
+}
+:global([dir="rtl"]) .go:hover .arrow {
+  transform: scaleX(-1) translateX(5px);
+}
+
+.seg {
+  animation: fill 0.9s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.bar {
+  transform-origin: bottom;
+  animation: grow 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.enter {
+  animation: up 0.7s both;
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 7px rgb(217 58 111 / 0.18);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgb(255 255 255 / 0);
+  }
+}
+@keyframes fill {
+  from {
+    width: 0;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .rail,
+  .label,
+  .item,
+  .item svg,
+  .btn,
+  .pulse,
+  .seg,
+  .bar,
+  .logo,
+  .eye,
+  .eyes,
+  .mouth,
+  .hero,
+  .enter,
+  .go .arrow {
+    animation: none;
+    transition: none;
+  }
+  .tile:hover,
+  .hero:hover,
+  .btn:hover {
+    transform: none;
+  }
+}
