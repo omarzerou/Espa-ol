@@ -10,13 +10,15 @@ interface JoinButtonProps {
   label: string;
   closedHint: string;
   noLinkLabel: string;
+  /** Style of the open link; defaults to the small rose button. */
+  className?: string;
 }
 
 const OPENS_BEFORE_MS = 10 * 60_000;
 const CHECK_EVERY_MS = 30_000;
 
 // The Meet (later Jitsi) link opens 10 minutes before the class and closes when it ends.
-export function JoinButton({ startsAt, durationMin, url, label, closedHint, noLinkLabel }: JoinButtonProps) {
+export function JoinButton({ startsAt, durationMin, url, label, closedHint, noLinkLabel, className = BUTTON_SMALL }: JoinButtonProps) {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -32,7 +34,7 @@ export function JoinButton({ startsAt, durationMin, url, label, closedHint, noLi
   if (!open) return <span className="text-[13px] text-subtle">{closedHint}</span>;
 
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={BUTTON_SMALL}>
+    <a href={url} target="_blank" rel="noopener noreferrer" className={className}>
       {label}
     </a>
   );
