@@ -67,7 +67,7 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
   ];
   // Student area: the sidebar is a separate frosted-glass panel over a soft rose backdrop.
   const glass = playful
-    ? "md:m-3 md:h-[calc(100dvh-1.5rem)] md:rounded-[28px] md:bg-white/35 md:shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_24px_60px_-28px_rgb(190_24_93/0.45)] md:ring-1 md:ring-white/70 md:backdrop-blur-3xl md:backdrop-saturate-[1.8]"
+    ? "md:m-3 md:h-[calc(100dvh-1.5rem)] md:rounded-[28px] md:bg-white/70 md:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_40px_-16px_rgb(0_0_0/0.12)] md:ring-1 md:ring-black/[0.06] md:backdrop-blur-2xl md:backdrop-saturate-150"
     : "";
   const signOutForm = (
     <form action={signOut}>
@@ -91,12 +91,12 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
         </Link>
 
         <nav className="mt-6 flex-1 overflow-y-auto" aria-label={area}>
-          <SidebarLinks items={nav} label={area} />
+          <SidebarLinks items={nav} label={area} onWhite={playful} />
         </nav>
 
         {accountLabel ? (
           <div className="mb-1 border-t border-rose-950/[0.06] pt-2">
-            <SidebarLinks items={[{ href: accountHref, label: accountLabel, icon: "user" }]} label={accountLabel} />
+            <SidebarLinks items={[{ href: accountHref, label: accountLabel, icon: "user" }]} label={accountLabel} onWhite={playful} />
           </div>
         ) : null}
         <div className={`mb-2 space-y-0.5 ${FOLD_HIDE}`}>
@@ -134,7 +134,7 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
 
       <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pe-2">
         <div className={`flex flex-1 flex-col md:rounded-[22px] ${playful ? "md:my-1" : "md:bg-canvas md:shadow-[0_1px_3px_rgb(94_22_49/0.06)] md:ring-1 md:ring-rose-100/80"}`}>
-          <header className={`sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-rose-100 bg-white/90 px-4 backdrop-blur md:rounded-t-[22px] md:px-6 ${playful ? "border-white/60 bg-white/40 backdrop-blur-2xl md:mt-2 md:rounded-[22px] md:border md:bg-white/30" : "md:bg-canvas/90"}`}>
+          <header className={`sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-rose-100 bg-white/90 px-4 backdrop-blur md:rounded-t-[22px] md:px-6 ${playful ? "border-black/[0.06] bg-white/70 backdrop-blur-2xl md:mt-2 md:rounded-[22px] md:border" : "md:bg-canvas/90"}`}>
             <Link href={homeHref} className="flex min-w-0 items-center gap-2 md:hidden">
               <Logo size={30} />
               <span className="truncate text-[15px] font-semibold text-rose-900">{SITE_CONFIG.brandName[lang]}</span>

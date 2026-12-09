@@ -42,7 +42,11 @@ function groupsOf(items: readonly NavItem[]): NavGroup[] {
 // Labels hide when the sidebar is folded to icons (data-collapsed on the shell frame).
 const FOLD_HIDE = "group-data-[collapsed=true]/shell:hidden";
 
-export function SidebarLinks({ items, label }: { items: readonly NavItem[]; label: string }) {
+const ACTIVE_WHITE = "bg-white font-medium text-rose-800 shadow-[0_1px_2px_rgb(94_22_49/0.08)] ring-1 ring-rose-100";
+const ACTIVE_ROSE = "bg-rose-50 font-medium text-rose-700 ring-1 ring-rose-100";
+
+/** `onWhite`: the sidebar is a white panel, so the active item is a pale rose pill instead of a white one. */
+export function SidebarLinks({ items, label, onWhite = false }: { items: readonly NavItem[]; label: string; onWhite?: boolean }) {
   const pathname = usePathname();
   return (
     <div className="space-y-5">
@@ -62,8 +66,8 @@ export function SidebarLinks({ items, label }: { items: readonly NavItem[]; labe
                     aria-current={active ? "page" : undefined}
                     className={`flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-[14px] transition-colors group-data-[collapsed=true]/shell:justify-center group-data-[collapsed=true]/shell:px-0 ${
                       active
-                        ? "bg-white font-medium text-rose-800 shadow-[0_1px_2px_rgb(94_22_49/0.08)] ring-1 ring-rose-100"
-                        : "text-rose-950/70 hover:bg-white/70 hover:text-rose-800"
+                        ? onWhite ? ACTIVE_ROSE : ACTIVE_WHITE
+                        : `text-rose-950/70 hover:text-rose-800 ${onWhite ? "hover:bg-black/[0.04]" : "hover:bg-white/70"}`
                     }`}
                   >
                     <Icon name={item.icon} className={`h-[18px] w-[18px] shrink-0 ${active ? "text-rose-600" : ""}`} />
@@ -87,7 +91,7 @@ export function BottomTabs({ items, dock = false }: { items: readonly NavItem[];
   const pathname = usePathname();
   const scroll = items.length > MAX_FIXED_TABS;
   const shell = dock
-    ? "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[26px] bg-white/45 p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_16px_40px_-14px_rgb(190_24_93/0.4)] ring-1 ring-white/70 backdrop-blur-2xl backdrop-saturate-150 md:hidden"
+    ? "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[26px] bg-white/75 p-1.5 shadow-[0_12px_36px_-12px_rgb(0_0_0/0.2)] ring-1 ring-black/[0.06] backdrop-blur-2xl backdrop-saturate-150 md:hidden"
     : "fixed inset-x-0 bottom-0 z-30 border-t border-rose-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden";
   return (
     <nav className={shell}>

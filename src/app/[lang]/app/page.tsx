@@ -118,7 +118,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
               <p className="mt-1 text-[14.5px] text-muted">{copy.home.greetSub}</p>
             </div>
           </div>
-          <div className="flex items-center gap-4 self-start rounded-3xl bg-white/50 p-3 pe-5 ring-1 ring-white/80 sm:self-auto">
+          <div className="flex items-center gap-4 self-start rounded-3xl bg-[#f5f5f7] p-3 pe-5 sm:self-auto">
             <ProgressRing value={done} max={lessons.length} size={92} stroke={9} label={`${copy.home.progress}: ${done}/${lessons.length}`}>
               <span className="text-[20px] font-semibold tracking-tight text-rose-950 tabular-nums" dir="ltr">{pct}%</span>
             </ProgressRing>
