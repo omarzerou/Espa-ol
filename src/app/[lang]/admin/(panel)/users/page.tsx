@@ -13,6 +13,16 @@ export const instant = false;
 
 const STATUSES = ["none", "active", "expired"] as const;
 
+/** Name or email contain the text, or the phone contains its digits (spaces and + ignored). */
+function matchesSearch(p: { full_name: string; email: string; phone: string | null }, q: string): boolean {
+  const digits = q.replace(/[^0-9]/g, "");
+  return (
+    p.full_name.toLowerCase().includes(q) ||
+    p.email.toLowerCase().includes(q) ||
+    (digits.length >= 3 && (p.phone ?? "").replace(/[^0-9]/g, "").includes(digits))
+  );
+}
+
 export default async function AdminUsersPage({ params, searchParams }: PageProps<"/[lang]/admin/users">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
@@ -26,7 +36,7 @@ export default async function AdminUsersPage({ params, searchParams }: PageProps
   const teacherName = new Map(people.filter((p) => p.role === "teacher").map((p) => [p.id, p.full_name || p.email]));
   const rows = people.filter(
     (p) =>
-      (!q || p.full_name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q)) &&
+      (!q || matchesSearch(p, q)) &&
       (!role || p.role === role) &&
       (!status || (p.role === "student" && p.access.status === status)),
   );
