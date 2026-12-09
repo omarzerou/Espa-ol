@@ -150,8 +150,3 @@ body {
     scroll-behavior: auto;
   }
 }
-
-/* Hero showcase pages (/[lang]/heroes/*) show only header + hero: no floating WhatsApp bubble. */
-body:has([data-hero-showcase]) [data-floating-whatsapp] {
-  display: none;
-}
