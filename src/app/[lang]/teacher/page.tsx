@@ -1,89 +1,145 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AccessBadge, EmptyState, PageHeader } from "@/components/admin/ui";
-import { LocalTime } from "@/components/ui/local-time";
-import { BUTTON_SMALL } from "@/components/ui/styles";
-import { WhatsappLink } from "@/components/ui/whatsapp-link";
+import { AlertsBell, Greeting, TeacherSearch, type Alert, type SearchEntry } from "@/components/teacher/dashboard-client";
+import { Agenda, NeedNudge, NextClassHero, StatTiles, StudentsTable, WeeklyActivity, type StudentWithPhoto } from "@/components/teacher/dashboard";
+import styles from "@/components/teacher/teacher.module.css";
 import { isLocale, type Locale } from "@/i18n/config";
 import { TEACHER_COPY } from "@/i18n/app/teacher-copy";
 import { plural } from "@/i18n/plural";
-import type { AuthContext } from "@/lib/auth/dal";
-import { formatDate } from "@/lib/format";
+import { signedPhotoUrl } from "@/lib/account/photo";
+import { LEVEL_CODES } from "@/lib/auth/types";
 import { schoolDay } from "@/lib/student/engagement";
-import { getMySchedule, listMyStudents, requireTeacher, type TeacherLiveClass } from "@/lib/teacher/queries";
+import { daysBetween } from "@/lib/teacher/days";
+import { getTeacherDashboard, requireTeacher, type TeacherDashboard, type TeacherLiveClass } from "@/lib/teacher/queries";
 
 // Per-user data read on every request: navigations here may wait for the server.
 export const instant = false;
 
-async function loadHome(ctx: AuthContext) {
-  const [students, schedule] = await Promise.all([listMyStudents(ctx), getMySchedule(ctx)]);
-  return { students, next: schedule.upcoming[0] ?? null, today: schoolDay(new Date()) };
+const SCHOOL_TZ = "Europe/Madrid";
+const TABLE_ROWS = 5;
+const NUDGE_ROWS = 4;
+const NUDGE_AFTER_DAYS = 3;
+
+function schoolHour(now: Date): number {
+  return Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: SCHOOL_TZ }).format(now));
 }
 
-export default async function TeacherStudentsPage({ params }: PageProps<"/[lang]/teacher">) {
+function levelRange(students: { level: string }[]): string | null {
+  const used = LEVEL_CODES.filter((code) => students.some((s) => s.level === code));
+  if (used.length === 0) return null;
+  return used.length === 1 ? used[0] : `${used[0]} – ${used[used.length - 1]}`;
+}
+
+function isOver(c: TeacherLiveClass, now: number): boolean {
+  return Date.parse(c.starts_at) + c.duration_min * 60_000 < now;
+}
+
+async function withPhotos(students: TeacherDashboard["students"]): Promise<StudentWithPhoto[]> {
+  // RLS already limited these profiles to her own students, so the photos may be signed.
+  return Promise.all(students.map(async (s) => ({ ...s, photo: await signedPhotoUrl(s.photo_path) })));
+}
+
+function searchEntries(lang: Locale, data: TeacherDashboard): SearchEntry[] {
+  const copy = TEACHER_COPY[lang].dashboard;
+  const students = data.students.map((s) => ({
+    label: s.full_name || s.email,
+    sub: `${s.level} · ${s.email}`,
+    href: `/${lang}/teacher/students/${s.id}`,
+    kind: copy.kindStudent,
+  }));
+  const classes = [...data.schedule.upcoming, ...data.schedule.past].map((c) => ({
+    label: c.title,
+    sub: `${c.level} · ${schoolDay(new Date(c.starts_at))}`,
+    href: `/${lang}/teacher/live?edit=${c.id}#form`,
+    kind: copy.kindClass,
+  }));
+  return [...students, ...classes];
+}
+
+export default async function TeacherHomePage({ params }: PageProps<"/[lang]/teacher">) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const copy = TEACHER_COPY[lang].students;
+  const copy = TEACHER_COPY[lang].dashboard;
   const ctx = await requireTeacher(lang);
-  const { students, next, today } = await loadHome(ctx);
+  const now = new Date();
+  const data = await getTeacherDashboard(ctx, now);
+  const students = await withPhotos(data.students);
+  const nowMs = now.getTime();
+  const daysSince = (day: string) => daysBetween(day, data.today);
+  const idle = (s: StudentWithPhoto) => (s.lastActiveDay === null ? Number.POSITIVE_INFINITY : daysSince(s.lastActiveDay));
+
+  const all = [...data.schedule.upcoming, ...data.schedule.past];
+  const todays = all.filter((c) => schoolDay(new Date(c.starts_at)) === data.today).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const next = data.schedule.upcoming[0] ?? null;
+  const activeToday = students.filter((s) => s.lastActiveDay === data.today).length;
+  const needNudge = students.filter((s) => idle(s) >= NUDGE_AFTER_DAYS).sort((a, b) => idle(b) - idle(a));
+  // Most recently active first in the overview table.
+  const byActivity = [...students].sort((a, b) => idle(a) - idle(b) || b.streak - a.streak);
+
+  const alerts: Alert[] = [
+    ...todays
+      .filter((c) => !isOver(c, nowMs))
+      .map((c) => ({ text: copy.alertClassToday.replace("{title}", c.title), href: `/${lang}/teacher/live?edit=${c.id}#form` })),
+    ...(needNudge.length > 0 ? [{ text: plural(lang, needNudge.length, copy.counts.inactive), href: `/${lang}/teacher/students` }] : []),
+  ];
+  const range = levelRange(students);
+  const name = (ctx.profile.full_name || ctx.email).split(/\s+/)[0];
+  const summary = [
+    todays.length > 0 ? plural(lang, todays.length, copy.counts.classesToday) : copy.noClassesToday,
+    activeToday > 0 ? plural(lang, activeToday, copy.counts.activeToday) : copy.noneActiveToday,
+  ].join(" ");
 
   return (
     <>
-      <NextClassCard lang={lang} next={next} />
-      <PageHeader title={copy.title}>
-        {students.length > 0 ? <span className="text-[13.5px] text-subtle">{plural(lang, students.length, copy.count)}</span> : null}
-      </PageHeader>
-      {students.length === 0 ? (
-        <EmptyState>{copy.empty}</EmptyState>
-      ) : (
-        <ul className="divide-y divide-rose-100 rounded-3xl bg-white ring-1 ring-rose-100">
-          {students.map((s) => (
-            <li key={s.id} className="flex items-center gap-3 px-5 py-4 hover:bg-rose-50/40">
-              <Link href={`/${lang}/teacher/students/${s.id}`} className="grid min-w-0 flex-1 gap-1.5 md:grid-cols-[1.6fr_1fr_1fr] md:items-center md:gap-4">
-                <span className="min-w-0">
-                  <span className="block truncate font-medium text-ink">{s.full_name || "—"}</span>
-                  <span className="block truncate text-[13px] text-subtle" dir="ltr">{s.email}</span>
+      <div className={`${styles.enter} relative z-20 flex flex-wrap items-end justify-between gap-4`}>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex h-6 items-center rounded-full bg-[#1d1d1f] px-2.5 text-[12px] font-semibold text-white">{copy.role}</span>
+            {range ? (
+              <span className="inline-flex h-6 items-center rounded-full bg-[rgb(217_58_111/0.14)] px-2.5 text-[12px] font-semibold text-[#c72e63]">
+                {copy.levels.replace("{range}", "")}
+                <span dir="ltr" className="ms-1">
+                  {range}
                 </span>
-                <span className="flex items-center gap-2 text-[13px] text-muted">
-                  <span dir="ltr">{s.level}</span>
-                  <AccessBadge lang={lang} access={s.access} />
-                </span>
-                <span className="text-[13px] text-muted">
-                  <span className="font-semibold text-rose-900 tabular-nums">{s.lessonsDone}</span> {copy.lessons}
-                  <span className="block text-[12.5px] text-subtle">
-                    {copy.lastActive}: {s.lastActiveDay === null ? copy.never : s.lastActiveDay === today ? copy.today : formatDate(`${s.lastActiveDay}T12:00:00Z`, lang)}
-                  </span>
-                </span>
-              </Link>
-              <WhatsappLink phone={s.phone} label={copy.whatsapp} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}
-
-function NextClassCard({ lang, next }: { lang: Locale; next: TeacherLiveClass | null }) {
-  const copy = TEACHER_COPY[lang].students;
-  return (
-    <section className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-gradient-to-br from-rose-50 to-peach/40 p-5 ring-1 ring-rose-100 md:p-6">
-      <div className="min-w-0">
-        <p className="text-[12.5px] font-semibold tracking-wide text-rose-700 uppercase">{copy.nextClass}</p>
-        {next ? (
-          <>
-            <p className="mt-1 text-[18px] font-semibold text-ink">{next.title} <span className="text-subtle" dir="ltr">· {next.level}</span></p>
-            <p className="text-[13.5px] text-muted"><LocalTime iso={next.starts_at} lang={lang} /> · {next.duration_min} min</p>
-          </>
-        ) : (
-          <p className="mt-1 text-[14px] text-muted">{copy.noNextClass}</p>
-        )}
+              </span>
+            ) : null}
+          </div>
+          <h1 className="text-[34px] leading-[1.1] font-bold tracking-[-0.04em] md:text-[48px] md:leading-[1.03]">
+            <Greeting name={name} forms={copy.greeting} serverHour={schoolHour(now)} />
+          </h1>
+          <p className="text-[15px] text-[#6e6e73] md:text-[16px]">{summary}</p>
+        </div>
+        <div className={`${styles.glass} flex h-12 w-full items-center gap-2.5 rounded-full ps-4 pe-2 md:w-auto md:min-w-[300px]`}>
+          <TeacherSearch entries={searchEntries(lang, data)} placeholder={copy.search} label={copy.searchLabel} empty={copy.noResults} />
+          <AlertsBell alerts={alerts} label={copy.bell} empty={copy.bellEmpty} />
+        </div>
       </div>
-      {next?.meet_url ? (
-        <a href={next.meet_url} target="_blank" rel="noopener noreferrer" className={BUTTON_SMALL}>{copy.join}</a>
-      ) : (
-        <Link href={`/${lang}/teacher/live${next ? `?edit=${next.id}#form` : ""}`} className={BUTTON_SMALL}>{next ? TEACHER_COPY[lang].live.edit : copy.planClass}</Link>
-      )}
-    </section>
+
+      <NextClassHero lang={lang} next={next} />
+
+      <div className="grid grid-cols-12 gap-4 md:gap-5">
+        <StatTiles
+          lang={lang}
+          stats={{
+            active: data.activeThisWeek,
+            activeDelta: data.activeThisWeek - data.activeLastWeek,
+            classes: data.classesThisMonth,
+            lessons: data.lessonsThisWeek,
+            xp: data.xpThisWeek,
+          }}
+        />
+        <StudentsTable
+          lang={lang}
+          title={copy.tableTitle}
+          students={byActivity}
+          today={data.today}
+          daysSince={daysSince}
+          limit={TABLE_ROWS}
+          seeAllHref={`/${lang}/teacher/students`}
+        />
+        <Agenda lang={lang} today={todays} upcoming={data.schedule.upcoming} now={nowMs} />
+        <NeedNudge lang={lang} students={needNudge.slice(0, NUDGE_ROWS)} daysSince={daysSince} />
+        <WeeklyActivity lang={lang} week={data.week} today={data.today} />
+      </div>
+    </>
   );
 }
