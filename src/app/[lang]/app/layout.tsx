@@ -43,6 +43,7 @@ async function StudentShell({ lang, children }: { lang: Locale; children: React.
         { href: `/${lang}/app/live`, label: nav.live, icon: "live" },
         { href: `/${lang}/app/games`, label: nav.games, icon: "gamepad", also: [`/${lang}/app/challenge`] },
         { href: `/${lang}/app/review`, label: nav.review, icon: "refresh" },
+        { href: `/${lang}/app/streak`, label: nav.streak, icon: "flame" },
       ]}
     >
       {settings.maintenance ? <MaintenanceScreen lang={lang} message={settings.maintenanceMessage} /> : children}
