@@ -16,6 +16,8 @@ export interface Profile {
   avatar: string | null;
   /** Digits with country code, for WhatsApp. */
   phone: string | null;
+  /** Private profile photo ("<user id>/<random>.webp" in the profile-photos bucket). */
+  photo_path: string | null;
 }
 
 export interface Subscription {

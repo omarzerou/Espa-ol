@@ -43,6 +43,11 @@ const AR = {
     listen: "استمعي",
     achievements: "إنجازاتكِ",
     locked: "لم يُفتح بعد",
+    wordMore: "مثال",
+    wordLess: "إخفاء",
+    levelLabel: "المستوى",
+    liveBadge: "مباشر",
+    practiceToday: "تدرّبي اليوم",
   },
   lessons: {
     title: "دروس المستوى",
@@ -143,6 +148,11 @@ const ES: StudentCopy = {
     listen: "Escuchar",
     achievements: "Tus logros",
     locked: "Aún bloqueado",
+    wordMore: "Ver ejemplo",
+    wordLess: "Ocultar",
+    levelLabel: "Nivel",
+    liveBadge: "En directo",
+    practiceToday: "Practica hoy",
   },
   lessons: {
     title: "Lecciones del nivel",

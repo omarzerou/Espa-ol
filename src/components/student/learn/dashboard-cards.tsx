@@ -1,92 +1,109 @@
 import Link from "next/link";
-import { stickerSrc } from "@/config/avatars";
+import type { CSSProperties, ReactNode } from "react";
+import { Icon } from "@/components/app-shell/icons";
 import type { DailyWord } from "@/config/words";
 import type { Locale } from "@/i18n/config";
 import type { StudentCopy } from "@/i18n/app/student-copy";
 import { plural } from "@/i18n/plural";
 import { ACHIEVEMENTS, WEEKLY_GOAL_DAYS, type Engagement } from "@/lib/student/engagement";
 import { lessonTitle, type LessonRow } from "@/lib/student/queries";
+import { ExpandableWord, MagicCard, NumberTicker } from "./magic";
 import { SpeakButton } from "./speak-button";
 import styles from "./learn.module.css";
+import magic from "./magic.module.css";
 
 type HomeCopy = StudentCopy["home"];
-
-function Sticker({ name, size, className = "" }: { name: string; size: number; className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element -- local SVG sticker
-  return <img src={stickerSrc(name)} alt="" width={size} height={size} className={`${styles.sticker} ${className}`} />;
-}
 
 export function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? ""));
 }
 
-const CARD = "rounded-[28px] bg-white p-5 ring-1 ring-rose-100 md:p-6";
+/** White card with a hairline ring and a soft shadow: the base of every tile on the home page. */
+export const TILE = "rounded-[28px] bg-white p-5 ring-1 ring-rose-950/[0.06] shadow-[0_1px_2px_rgb(94_22_49/0.04),0_12px_32px_-18px_rgb(94_22_49/0.18)] md:p-6";
 
-export function StreakCard({ lang, copy, engagement }: { lang: Locale; copy: HomeCopy; engagement: Engagement }) {
-  const studiedToday = engagement.activeToday;
-  const hint = engagement.streak === 0 ? copy.streakZero : studiedToday ? copy.streakDone : copy.streakKeep;
+/** Delay index for the staggered entrance. */
+export const rise = (i: number): { className: string; style: CSSProperties } => ({ className: magic.rise, style: { ["--i" as string]: i } });
+
+interface RingProps {
+  value: number;
+  max: number;
+  size: number;
+  stroke: number;
+  color?: string;
+  label: string;
+  children?: ReactNode;
+}
+
+/** Ring that draws itself up to value/max (after Magic UI's AnimatedCircularProgressBar). */
+export function ProgressRing({ value, max, size, stroke, color = "var(--color-rose-500)", label, children }: RingProps) {
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const ratio = max > 0 ? Math.min(1, value / max) : 0;
   return (
-    <section className={`${CARD} flex flex-col`}>
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="-rotate-90" width={size} height={size} role="img" aria-label={label}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-rose-100)" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          strokeDashoffset={circ * (1 - ratio)}
+          className={ratio > 0 ? magic.ring : ""}
+          style={{ ["--circ" as string]: circ }}
+        />
+      </svg>
+      <span className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</span>
+    </div>
+  );
+}
+
+/** Small round icon chip used at the top of tiles. */
+function Chip({ children, tone = "rose" }: { children: ReactNode; tone?: "rose" | "dark" | "mint" }) {
+  const tones = { rose: "bg-rose-50 text-rose-600", dark: "bg-white/10 text-white", mint: "bg-mint text-mint-ink" } as const;
+  return <span className={`flex size-10 shrink-0 items-center justify-center rounded-2xl ${tones[tone]}`}>{children}</span>;
+}
+
+export function StreakTile({ lang, copy, engagement }: { lang: Locale; copy: HomeCopy; engagement: Engagement }) {
+  const hint = engagement.streak === 0 ? copy.streakZero : engagement.activeToday ? copy.streakDone : copy.streakKeep;
+  return (
+    <MagicCard className={`${TILE} col-span-2`}>
       <div className="flex items-center gap-3">
-        <Sticker name="fire" size={44} className={engagement.streak > 0 ? "" : "opacity-40 grayscale"} />
-        <p>
-          <span className="block text-[30px] font-bold leading-none text-rose-900 tabular-nums">{engagement.streak}</span>
+        <span className={`text-[34px] leading-none ${engagement.streak > 0 ? "" : "opacity-40 grayscale"}`} aria-hidden="true">🔥</span>
+        <p className="min-w-0">
+          <NumberTicker value={engagement.streak} className="block text-[34px] font-semibold leading-none tracking-tight text-rose-950" />
           <span className="text-[13px] text-muted">{plural(lang, engagement.streak, copy.streak)}</span>
         </p>
+        <p className="ms-auto text-end text-[12.5px] text-subtle">{fill(copy.weekGoalText, { n: Math.min(engagement.activeThisWeek, WEEKLY_GOAL_DAYS), goal: WEEKLY_GOAL_DAYS })}</p>
       </div>
-      <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label={copy.weekGoal}>
+      <ol className="mt-5 grid grid-cols-7 gap-1.5" aria-label={copy.weekGoal}>
         {engagement.week.map((active, i) => (
-          <li key={i} className="flex flex-col items-center gap-1">
-            <span
-              className={`flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold ${
-                active ? "bg-[#ff9a3c] text-white" : "bg-rose-50 text-subtle"
-              }`}
-            >
-              {active ? "✓" : ""}
+          <li key={i} className="flex flex-col items-center gap-1.5">
+            <span className={`flex h-8 w-full max-w-10 items-center justify-center rounded-xl ${active ? "bg-gradient-to-b from-rose-500 to-rose-600 text-white shadow-[0_6px_14px_-6px_rgb(225_29_72/0.6)]" : "bg-rose-50 text-transparent"}`}>
+              <Icon name="check" className="h-4 w-4" />
             </span>
             <span className="text-[11px] text-subtle">{copy.weekDays[i]}</span>
           </li>
         ))}
       </ol>
       <p className="mt-3 text-[13px] text-muted">{hint}</p>
-    </section>
+    </MagicCard>
   );
 }
 
-export function GoalCard({ copy, engagement }: { copy: HomeCopy; engagement: Engagement }) {
-  const n = Math.min(engagement.activeThisWeek, WEEKLY_GOAL_DAYS);
-  const r = 38;
-  const c = 2 * Math.PI * r;
-  const reached = n >= WEEKLY_GOAL_DAYS;
+export function StatTile({ icon, value, label }: { icon: Parameters<typeof Icon>[0]["name"]; value: number; label: string }) {
   return (
-    <section className={`${CARD} flex items-center gap-4`}>
-      <div className="relative h-24 w-24 shrink-0">
-        <svg viewBox="0 0 96 96" className="h-24 w-24 -rotate-90" role="img" aria-label={fill(copy.weekGoalText, { n, goal: WEEKLY_GOAL_DAYS })}>
-          <circle cx="48" cy="48" r={r} fill="none" stroke="var(--color-rose-50)" strokeWidth="10" />
-          <circle
-            cx="48"
-            cy="48"
-            r={r}
-            fill="none"
-            stroke={reached ? "var(--color-mint-ink)" : "var(--color-rose-500)"}
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - n / WEEKLY_GOAL_DAYS)}
-          />
-        </svg>
-        <span className="absolute inset-0 flex items-center justify-center">
-          {reached ? <Sticker name="glowing-star" size={36} /> : <span className="text-[20px] font-bold text-rose-900 tabular-nums" dir="ltr">{n}/{WEEKLY_GOAL_DAYS}</span>}
-        </span>
-      </div>
-      <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold text-rose-900">{copy.weekGoal}</h2>
-        <p className="mt-1 text-[13.5px] text-muted">{fill(copy.weekGoalText, { n, goal: WEEKLY_GOAL_DAYS })}</p>
-        <p className="mt-2 inline-flex rounded-full bg-rose-50 px-3 py-1 text-[12.5px] font-semibold text-rose-700 tabular-nums">
-          {engagement.totalXp} {copy.xp}
-        </p>
-      </div>
-    </section>
+    <MagicCard className={`${TILE} flex flex-col justify-between gap-4`}>
+      <Chip><Icon name={icon} className="h-5 w-5" /></Chip>
+      <p>
+        <NumberTicker value={value} className="block text-[30px] font-semibold leading-none tracking-tight text-rose-950" />
+        <span className="mt-1 block text-[13px] text-muted">{label}</span>
+      </p>
+    </MagicCard>
   );
 }
 
@@ -94,8 +111,8 @@ export function ContinueCard({ lang, copy, lessons, next }: { lang: Locale; copy
   const done = lessons.filter((l) => l.done).length;
   if (!next) {
     return (
-      <section className={`${CARD} flex items-center gap-4 bg-mint/60 ring-mint`}>
-        <Sticker name="ribbon" size={56} className={styles.float} />
+      <section className={`${TILE} flex items-center gap-4 bg-mint/60`}>
+        <Chip tone="mint"><Icon name="medal" className="h-5 w-5" /></Chip>
         <div>
           <h2 className={`${styles.display} text-[20px]`}>{copy.allDoneTitle}</h2>
           <p className="mt-1 text-[14px] text-muted">{copy.allDoneText}</p>
@@ -106,26 +123,33 @@ export function ContinueCard({ lang, copy, lessons, next }: { lang: Locale; copy
   return (
     <Link
       href={`/${lang}/app/lessons/${next.id}`}
-      className="group relative flex items-center gap-4 overflow-hidden rounded-[28px] bg-rose-900 p-5 text-white shadow-[0_18px_40px_-20px_rgba(94,22,49,0.7)] md:p-6"
+      className="group relative block overflow-hidden rounded-[28px] bg-[radial-gradient(120%_140%_at_100%_0%,#be185d_0%,transparent_55%),linear-gradient(135deg,#4c0519,#881337)] p-5 text-white shadow-[0_24px_48px_-24px_rgb(76_5_25/0.8)] md:p-7"
     >
-      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/10">
-        <Sticker name={done === 0 ? "sparkles" : "open-book"} size={42} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[12.5px] uppercase tracking-[0.12em] text-rose-200">{done === 0 ? copy.startTitle : copy.continueTitle}</p>
-        <p className="mt-1 truncate text-[19px] font-semibold">{lessonTitle(next, lang)}</p>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={done}>
-          <div className="h-full rounded-full bg-rose-300" style={{ width: `${lessons.length ? (done / lessons.length) * 100 : 0}%` }} />
+      <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-16 size-56 rounded-full bg-rose-400/20 blur-3xl" />
+      <div className="relative flex items-center gap-4 md:gap-5">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-rose-800 shadow-lg transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none md:size-16">
+          <Icon name="play" className="h-6 w-6 translate-x-0.5 fill-current" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-rose-200">{done === 0 ? copy.startTitle : copy.continueTitle}</p>
+          <p className="mt-1 truncate text-[20px] font-semibold tracking-tight md:text-[22px]">{lessonTitle(next, lang)}</p>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuemin={0} aria-valuemax={lessons.length} aria-valuenow={done}>
+              <div className="h-full rounded-full bg-gradient-to-r from-rose-300 to-white" style={{ width: `${lessons.length ? (done / lessons.length) * 100 : 0}%` }} />
+            </div>
+            <span className="text-[12.5px] tabular-nums text-rose-100" dir="ltr">{done}/{lessons.length}</span>
+          </div>
         </div>
+        <span className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-white/10 px-5 text-[14px] font-semibold ring-1 ring-white/20 backdrop-blur transition group-hover:bg-white group-hover:text-rose-900 sm:inline-flex">
+          {copy.go}
+          <Icon name="arrow" className="h-4 w-4 rtl:-scale-x-100" />
+        </span>
       </div>
-      <span className="hidden h-11 shrink-0 items-center rounded-full bg-white px-5 text-[14px] font-semibold text-rose-900 transition group-hover:bg-rose-50 sm:inline-flex">
-        {copy.go}
-      </span>
     </Link>
   );
 }
 
-const PATH_STICKERS = ["sun", "hot-beverage", "croissant", "tulip", "guitar", "lemon", "teapot", "olive", "folding-hand-fan", "castle", "world-map", "camera"];
+const STATE_ICON = { done: "check", current: "play", locked: "lock" } as const;
 
 export function LevelPath({ lang, lessons, next, labels }: {
   lang: Locale;
@@ -135,10 +159,11 @@ export function LevelPath({ lang, lessons, next, labels }: {
 }) {
   return (
     <ol className={styles.path}>
-      {lessons.map((lesson, i) => {
+      {lessons.map((lesson) => {
         const current = next?.id === lesson.id;
         const state = lesson.done ? "done" : current ? "current" : "locked";
         const cls = state === "done" ? styles.nodeDone : state === "current" ? `${styles.nodeCurrent} ${styles.pulse}` : styles.nodeLocked;
+        const tone = state === "done" ? "text-mint-ink" : state === "current" ? "text-white" : "text-rose-950/30";
         const title = lessonTitle(lesson, lang);
         return (
           <li key={lesson.id} className={styles.stop}>
@@ -151,12 +176,8 @@ export function LevelPath({ lang, lessons, next, labels }: {
               {current ? (
                 <span className="rounded-full bg-white px-3 py-1 text-[11.5px] font-semibold text-rose-700 shadow-sm ring-1 ring-rose-100">{labels.current}</span>
               ) : null}
-              <span className={`${styles.node} ${cls}`}>
-                <Sticker
-                  name={lesson.done ? "check-mark-button" : PATH_STICKERS[i % PATH_STICKERS.length]}
-                  size={current ? 44 : 36}
-                  className={state === "locked" ? "opacity-45 grayscale" : ""}
-                />
+              <span className={`${styles.node} ${cls} ${tone}`}>
+                <Icon name={STATE_ICON[state]} className={`${current ? "h-8 w-8 translate-x-0.5 fill-current" : "h-7 w-7"}`} />
               </span>
               <span className={`max-w-[9rem] text-[12.5px] leading-tight ${state === "locked" ? "text-subtle" : "font-medium text-ink"}`}>{title}</span>
             </Link>
@@ -169,34 +190,32 @@ export function LevelPath({ lang, lessons, next, labels }: {
 
 export function WordCard({ copy, word }: { copy: HomeCopy; word: DailyWord }) {
   return (
-    <section className={`${CARD} relative overflow-hidden`}>
-      <p className="text-[12.5px] font-semibold uppercase tracking-[0.12em] text-rose-500">{copy.word}</p>
-      <div className="mt-3 flex items-center gap-3">
-        <Sticker name={word.sticker} size={52} className={styles.float} />
-        <div className="min-w-0 flex-1">
-          <p className={`${styles.display} text-[24px]`} lang="es" dir="ltr">{word.es}</p>
-          <p className="text-[17px] text-muted" lang="ar" dir="rtl">{word.ar}</p>
-        </div>
-        <SpeakButton text={word.es} label={copy.listen} />
-      </div>
-      <p className="mt-3 rounded-2xl bg-rose-50 px-3 py-2 text-[13.5px] italic text-rose-900" lang="es" dir="ltr">{word.example}</p>
-    </section>
+    <MagicCard className={TILE}>
+      <ExpandableWord
+        es={word.es}
+        ar={word.ar}
+        example={word.example}
+        exampleAr={word.exampleAr}
+        labels={{ title: copy.word, more: copy.wordMore, less: copy.wordLess }}
+        speak={<SpeakButton text={word.es} label={copy.listen} className="h-12 w-12" />}
+      />
+    </MagicCard>
   );
 }
 
 export function AchievementsCard({ copy, names, engagement }: { copy: HomeCopy; names: StudentCopy["achievements"]; engagement: Engagement }) {
   return (
-    <section className={CARD}>
-      <h2 className="text-[15px] font-semibold text-rose-900">
-        {copy.achievements} <span className="text-[13px] font-normal text-subtle tabular-nums">{engagement.earned.size}/{ACHIEVEMENTS.length}</span>
+    <section className={TILE}>
+      <h2 className="flex items-baseline justify-between text-[15px] font-semibold text-rose-950">
+        {copy.achievements} <span className="text-[13px] font-normal text-subtle tabular-nums" dir="ltr">{engagement.earned.size}/{ACHIEVEMENTS.length}</span>
       </h2>
-      <ul className="mt-4 grid grid-cols-5 gap-2">
+      <ul className="mt-4 grid grid-cols-5 gap-x-2 gap-y-3">
         {ACHIEVEMENTS.map((a) => {
           const got = engagement.earned.has(a.code);
           return (
-            <li key={a.code} className="flex flex-col items-center gap-1 text-center" title={got ? names[a.code] : `${names[a.code]} · ${copy.locked}`}>
-              <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${got ? "bg-peach" : "bg-surface"}`}>
-                <Sticker name={a.sticker} size={30} className={got ? "" : "opacity-30 grayscale"} />
+            <li key={a.code} className="flex flex-col items-center gap-1.5 text-center" title={got ? names[a.code] : `${names[a.code]} · ${copy.locked}`}>
+              <span className={`flex size-11 items-center justify-center rounded-full ${got ? "bg-gradient-to-br from-rose-500 to-orange-400 text-white shadow-[0_8px_18px_-8px_rgb(225_29_72/0.7)]" : "bg-rose-50 text-rose-950/25"}`}>
+                <Icon name={a.icon} className="h-5 w-5" />
               </span>
               <span className={`text-[10.5px] leading-tight ${got ? "text-ink" : "text-subtle"}`}>{names[a.code]}</span>
             </li>

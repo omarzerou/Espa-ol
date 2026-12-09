@@ -13,7 +13,7 @@ export interface Person extends Profile {
   subscriptions: Subscription[];
 }
 
-const PROFILE_COLUMNS = "id, email, full_name, role, level, teacher_id, locale, blocked, created_at, avatar, phone";
+const PROFILE_COLUMNS = "id, email, full_name, role, level, teacher_id, locale, blocked, created_at, avatar, phone, photo_path";
 const SUBSCRIPTION_COLUMNS = "id, student_id, plan, starts_at, expires_at, notes";
 
 export async function listPeople(lang: Locale): Promise<Person[]> {

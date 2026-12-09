@@ -80,13 +80,17 @@ export function SidebarLinks({ items, label }: { items: readonly NavItem[]; labe
 }
 
 // Mobile: fixed tab bar at the bottom. Up to five tabs share the width; more scroll sideways.
+// With `dock` it floats as a rounded glass dock (after Magic UI's Dock) with a pill on the active tab.
 const MAX_FIXED_TABS = 5;
 
-export function BottomTabs({ items }: { items: readonly NavItem[] }) {
+export function BottomTabs({ items, dock = false }: { items: readonly NavItem[]; dock?: boolean }) {
   const pathname = usePathname();
   const scroll = items.length > MAX_FIXED_TABS;
+  const shell = dock
+    ? "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[26px] bg-white/80 p-1.5 shadow-[0_12px_40px_-12px_rgb(94_22_49/0.35)] ring-1 ring-rose-100 backdrop-blur-xl md:hidden"
+    : "fixed inset-x-0 bottom-0 z-30 border-t border-rose-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden";
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-rose-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav className={shell}>
       <ul className={`flex ${scroll ? "overflow-x-auto [scrollbar-width:none]" : ""}`}>
         {items.map((item) => {
           const active = isActive(pathname, item);
@@ -95,10 +99,12 @@ export function BottomTabs({ items }: { items: readonly NavItem[] }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 px-0.5 pb-2 pt-1.5 text-[10.5px] leading-tight ${active ? "font-medium text-rose-700" : "text-subtle"}`}
+                className={`flex flex-col items-center gap-0.5 px-0.5 leading-tight transition-transform active:scale-90 motion-reduce:transition-none ${
+                  dock ? "rounded-[20px] py-1.5 text-[10.5px]" : "pb-2 pt-1.5 text-[10.5px]"
+                } ${active ? "font-semibold text-rose-700" : "text-subtle"} ${dock && active ? "bg-rose-50" : ""}`}
               >
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? "bg-rose-100" : ""}`}>
-                  <Icon name={item.icon} className="h-[20px] w-[20px]" />
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active && !dock ? "bg-rose-100" : ""}`}>
+                  <Icon name={item.icon} className={`transition-transform ${dock && active ? "h-[22px] w-[22px] -translate-y-px" : "h-[20px] w-[20px]"}`} />
                 </span>
                 <span className="w-full truncate text-center">{item.label}</span>
               </Link>

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { signedPhotoUrl } from "@/lib/account/photo";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { MaintenanceScreen } from "@/components/maintenance";
@@ -30,10 +31,11 @@ async function StudentShell({ lang, children }: { lang: Locale; children: React.
     <AppShell
       lang={lang}
       area={copy.area}
-      user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, avatar: ctx.profile.avatar }}
+      user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, photo: await signedPhotoUrl(ctx.profile.photo_path) }}
       homeHref={`/${lang}/app`}
       accountHref={`/${lang}/app/account`}
       planHref={`/${lang}/app/account#plan`}
+      playful
       nav={[
         { href: `/${lang}/app`, label: nav.home, icon: "home", exact: true },
         { href: `/${lang}/app/lessons`, label: nav.lessons, icon: "book" },

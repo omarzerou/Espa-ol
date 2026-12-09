@@ -10,12 +10,13 @@ import { ACCOUNT_COPY } from "@/i18n/app/account-copy";
 import { signOut } from "@/lib/auth/actions";
 import { Icon } from "./icons";
 import { BottomTabs, LangSwitch, SidebarLinks, type NavItem } from "./nav-links";
-import { Breadcrumb, SIDEBAR_COOKIE, ShellFrame, SidebarToggle } from "./shell-frame";
+import { Breadcrumb, SIDEBAR_COOKIE, ShellFrame, SidebarPanel, SidebarToggle } from "./shell-frame";
 
 export interface ShellUser {
   name: string;
   email: string;
-  avatar: string | null;
+  /** Signed link to her profile photo. */
+  photo: string | null;
 }
 
 interface AppShellProps {
@@ -31,6 +32,8 @@ interface AppShellProps {
   accountHref: string;
   /** Students only: link to their plan inside the account page. */
   planHref?: string;
+  /** Student area: the sidebar starts folded and opens on hover; mobile gets a floating dock. */
+  playful?: boolean;
   children: ReactNode;
 }
 
@@ -50,9 +53,10 @@ function Logo({ size }: { size: number }) {
 // on desktop a foldable sidebar (brand, grouped links, the user card that opens the account
 // menu) on a blush frame, and the page in a rounded panel with a header and breadcrumb.
 // On mobile: a top bar with the avatar menu and a tab bar at the bottom.
-export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountHref, planHref, children }: AppShellProps) {
+export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountHref, planHref, playful = false, children }: AppShellProps) {
   const copy = ACCOUNT_COPY[lang].menu;
-  const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "1";
+  const saved = (await cookies()).get(SIDEBAR_COOKIE)?.value;
+  const collapsed = saved === "1" || (playful && saved !== "0");
   const links: AccountMenuLink[] = [
     { href: accountHref, label: copy.account },
     ...(planHref ? [{ href: planHref, label: copy.plan }] : []),
@@ -69,8 +73,8 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
   );
 
   return (
-    <ShellFrame initialCollapsed={collapsed}>
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-3 py-3 transition-[width] duration-200 group-data-[collapsed=true]/shell:w-[4.5rem] md:flex motion-reduce:transition-none">
+    <ShellFrame initialCollapsed={collapsed} hoverExpand={playful}>
+      <SidebarPanel className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-3 py-3 transition-[width] duration-200 ease-out group-data-[collapsed=true]/shell:w-[4.5rem] md:flex motion-reduce:transition-none">
         <Link href={homeHref} className="flex items-center gap-2.5 rounded-xl p-1.5 hover:bg-white/60 group-data-[collapsed=true]/shell:justify-center" title={SITE_CONFIG.brandName[lang]}>
           <Logo size={34} />
           <span className={`min-w-0 ${FOLD_HIDE}`}>
@@ -102,7 +106,7 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
           triggerClassName="w-full gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-white/70 group-open:bg-white group-open:shadow-sm group-data-[collapsed=true]/shell:justify-center"
           trigger={
             <>
-              <Avatar name={user.name} avatar={user.avatar} size={34} />
+              <Avatar name={user.name} photo={user.photo} size={34} ring />
               <span className={`min-w-0 flex-1 text-start ${FOLD_HIDE}`}>
                 <span className="block truncate text-[13.5px] font-medium leading-tight text-ink">{user.name}</span>
                 <span className="block truncate text-[12px] text-subtle" dir="ltr">{user.email}</span>
@@ -112,7 +116,7 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
           }
           footer={signOutForm}
         />
-      </aside>
+      </SidebarPanel>
 
       <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pe-2">
         <div className="flex flex-1 flex-col md:rounded-[22px] md:bg-canvas md:shadow-[0_1px_3px_rgb(94_22_49/0.06)] md:ring-1 md:ring-rose-100/80">
@@ -133,15 +137,15 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
                 name={user.name}
                 email={user.email}
                 links={links}
-                trigger={<Avatar name={user.name} avatar={user.avatar} size={34} />}
+                trigger={<Avatar name={user.name} photo={user.photo} size={34} />}
                 footer={signOutForm}
               />
             </div>
           </header>
-          <main className="flex-1 px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-6">{children}</main>
+          <main className="flex-1 px-4 pb-32 pt-4 md:px-8 md:pb-10 md:pt-6">{children}</main>
         </div>
       </div>
-      <BottomTabs items={tabs ?? nav} />
+      <BottomTabs items={tabs ?? nav} dock={playful} />
     </ShellFrame>
   );
 }

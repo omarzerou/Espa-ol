@@ -11,15 +11,22 @@ import { Countdown } from "@/components/student/learn/countdown";
 import {
   AchievementsCard,
   ContinueCard,
-  GoalCard,
   LevelPath,
-  StreakCard,
+  ProgressRing,
+  rise,
+  StatTile,
+  StreakTile,
+  TILE,
   WordCard,
 } from "@/components/student/learn/dashboard-cards";
+import { BorderBeam } from "@/components/student/learn/magic";
+import magicStyles from "@/components/student/learn/magic.module.css";
+import { Avatar } from "@/components/account/avatar";
+import { Icon } from "@/components/app-shell/icons";
+import { signedPhotoUrl } from "@/lib/account/photo";
 import styles from "@/components/student/learn/learn.module.css";
 import { LocalTime } from "@/components/ui/local-time";
 import { WhatsappButton } from "@/components/whatsapp-button";
-import { stickerSrc } from "@/config/avatars";
 import { wordOfTheDay } from "@/config/words";
 import { isLocale, type Locale } from "@/i18n/config";
 import { ACCESS_COPY } from "@/i18n/app/access-copy";
@@ -84,26 +91,43 @@ async function StudentHome({ lang }: { lang: Locale }) {
   const firstName = ctx.profile.full_name.split(" ")[0];
   const liveClass = live[0];
 
+  const done = lessons.filter((l) => l.done).length;
+  const photo = await signedPhotoUrl(ctx.profile.photo_path);
+  const name = ctx.profile.full_name || ctx.email;
+  const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
+
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-6 pt-2">
-      <section className={`${styles.hero} relative overflow-hidden rounded-[32px] p-6 ring-1 ring-rose-100 md:p-8`}>
-        <div className="relative z-10 max-w-[70%]">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[12.5px] font-semibold text-rose-700 ring-1 ring-rose-100">
-            {accessCopy.planNames[access.plan]} · <span dir="ltr">{ctx.profile.level}</span>
-          </span>
-          <h1 className={`${styles.display} mt-3 text-[28px] md:text-[38px]`}>
-            {greeting}{firstName ? `${lang === "ar" ? "، " : ", "}${firstName}` : ""}
-          </h1>
-          <p className="mt-2 text-[15px] text-muted">{copy.home.greetSub}</p>
+      <section {...rise(0)} className={`${rise(0).className} ${TILE} relative overflow-hidden bg-[radial-gradient(80%_120%_at_100%_0%,#ffe4ec_0%,transparent_60%),radial-gradient(60%_100%_at_0%_100%,#fff1e7_0%,transparent_60%),#fff] md:p-8`}>
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <Avatar name={name} photo={photo} size={64} ring />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${isPro ? "bg-gradient-to-r from-rose-600 to-orange-400 text-white" : "bg-rose-50 text-rose-700 ring-1 ring-rose-100"}`}>
+                  {isPro ? <span aria-hidden="true">⭐</span> : null}
+                  {accessCopy.planNames[access.plan]}
+                </span>
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-muted ring-1 ring-rose-100">
+                  {copy.home.levelLabel} <span dir="ltr">{ctx.profile.level}</span>
+                </span>
+              </div>
+              <h1 className={`${styles.display} mt-2 text-[26px] md:text-[34px]`}>
+                {greeting}{firstName ? `${lang === "ar" ? "، " : ", "}${firstName}` : ""}
+              </h1>
+              <p className="mt-1 text-[14.5px] text-muted">{copy.home.greetSub}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4 self-start rounded-3xl bg-white/70 p-3 pe-5 ring-1 ring-rose-100 backdrop-blur sm:self-auto">
+            <ProgressRing value={done} max={lessons.length} size={92} stroke={9} label={`${copy.home.progress}: ${done}/${lessons.length}`}>
+              <span className="text-[20px] font-semibold tracking-tight text-rose-950 tabular-nums" dir="ltr">{pct}%</span>
+            </ProgressRing>
+            <div>
+              <p className="text-[13px] font-medium text-rose-950">{copy.home.progress}</p>
+              <p className="text-[12.5px] text-muted"><span dir="ltr" className="tabular-nums">{done}/{lessons.length}</span> {copy.home.lessonsDone}</p>
+            </div>
+          </div>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element -- local SVG sticker */}
-        <img
-          src={stickerSrc(isPro ? "woman-dancing" : "tulip")}
-          alt=""
-          width={120}
-          height={120}
-          className={`${styles.sticker} ${styles.float} absolute end-5 top-1/2 h-24 w-24 -translate-y-1/2 md:end-10 md:h-32 md:w-32`}
-        />
       </section>
 
       {access.expiringSoon ? (
@@ -119,22 +143,23 @@ async function StudentHome({ lang }: { lang: Locale }) {
         </div>
       ) : null}
 
-      <ContinueCard lang={lang} copy={copy.home} lessons={lessons} next={next} />
+      <div {...rise(1)}><ContinueCard lang={lang} copy={copy.home} lessons={lessons} next={next} /></div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div {...rise(2)} className={`${rise(2).className} grid grid-cols-2 gap-4 lg:grid-cols-4`}>
+        <StreakTile lang={lang} copy={copy.home} engagement={engagement} />
+        <StatTile icon="bolt" value={engagement.totalXp} label={copy.home.xp} />
+        <StatTile icon="book" value={done} label={copy.home.lessonsDone} />
+      </div>
+
+      <div {...rise(3)} className={`${rise(3).className} grid gap-4 sm:grid-cols-2`}>
         <ChallengeCard lang={lang} score={challengeScore} />
         <ReviewCard lang={lang} due={dueReview} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <StreakCard lang={lang} copy={copy.home} engagement={engagement} />
-        <GoalCard copy={copy.home} engagement={engagement} />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-        <section className="rounded-[28px] bg-white p-5 ring-1 ring-rose-100 md:p-6">
+      <div {...rise(4)} className={`${rise(4).className} grid gap-4 lg:grid-cols-[1.1fr_1fr]`}>
+        <section className={TILE}>
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-rose-900">
+            <h2 className="text-[15px] font-semibold text-rose-950">
               {copy.home.path} <span dir="ltr">{ctx.profile.level}</span>
             </h2>
             <Link href={`/${lang}/app/lessons`} className="text-[13px] font-medium text-rose-700 hover:underline">{copy.home.seeAll}</Link>
@@ -155,11 +180,20 @@ async function StudentHome({ lang }: { lang: Locale }) {
 
         <div className="space-y-4">
           {isPro ? (
-            <section className="rounded-[28px] bg-white p-5 ring-1 ring-rose-100 md:p-6">
+            <section className={`${TILE} relative overflow-hidden`}>
+              {liveClass ? <BorderBeam /> : null}
               <div className="flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element -- local SVG sticker */}
-                <img src={stickerSrc("speech-balloon")} alt="" width={40} height={40} className={styles.sticker} />
-                <h2 className="text-[15px] font-semibold text-rose-900">{copy.home.nextLive}</h2>
+                <span className="flex size-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-600"><Icon name="live" className="h-5 w-5" /></span>
+                <h2 className="flex-1 text-[15px] font-semibold text-rose-950">{copy.home.nextLive}</h2>
+                {liveClass ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[11.5px] font-semibold text-rose-700">
+                    <span className="relative flex size-2">
+                      <span className={`${magicStyles.ping} absolute inline-flex size-full rounded-full bg-rose-400`} />
+                      <span className="relative inline-flex size-2 rounded-full bg-rose-600" />
+                    </span>
+                    {copy.home.liveBadge}
+                  </span>
+                ) : null}
               </div>
               {liveClass ? (
                 <div className="mt-4">
@@ -182,11 +216,10 @@ async function StudentHome({ lang }: { lang: Locale }) {
               )}
             </section>
           ) : (
-            <section className="relative overflow-hidden rounded-[28px] bg-rose-50 p-5 ring-1 ring-rose-100 md:p-6">
-              {/* eslint-disable-next-line @next/next/no-img-element -- local SVG sticker */}
-              <img src={stickerSrc("woman-teacher-light")} alt="" width={64} height={64} className={`${styles.sticker} absolute end-4 top-4`} />
-              <h2 className={`${styles.display} max-w-[75%] text-[19px]`}>{copy.home.upsellTitle}</h2>
-              <p className="mt-2 max-w-[85%] text-[14px] text-muted">{copy.home.upsellText}</p>
+            <section className={`${TILE} relative overflow-hidden bg-[linear-gradient(135deg,#fff1f5,#fff7ef)]`}>
+              <span className="flex size-10 items-center justify-center rounded-2xl bg-white text-rose-600 ring-1 ring-rose-100"><Icon name="live" className="h-5 w-5" /></span>
+              <h2 className={`${styles.display} mt-3 text-[19px]`}>{copy.home.upsellTitle}</h2>
+              <p className="mt-2 text-[14px] text-muted">{copy.home.upsellText}</p>
               <WhatsappButton
                 label={copy.home.upsellCta}
                 message={copy.live.proWhatsapp}

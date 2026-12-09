@@ -10,8 +10,12 @@ const AR = {
   phone: "رقم واتساب",
   phoneHint: "مع رمز الدولة، مثلاً 212600000000. لكي تتواصل معكِ أستاذتكِ.",
   avatar: "الصورة",
-  avatarHint: "اختاري ملصقاً يمثّلكِ.",
+  avatarHint: "صورة واضحة لوجهكِ. لا يراها إلا أنتِ وأستاذتكِ وإدارة المدرسة.",
   noAvatar: "الأحرف الأولى",
+  photoChoose: "اختيار صورة",
+  photoChange: "تغيير الصورة",
+  photoRemove: "حذف الصورة",
+  photoSaving: "جارٍ الحفظ…",
   language: "لغة الواجهة",
   save: "حفظ",
   password: "كلمة المرور",
@@ -34,6 +38,7 @@ const AR = {
     wrongPassword: "كلمة المرور الحالية غير صحيحة.",
     passwordShort: "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل، والكلمتان متطابقتان.",
     phone: "رقم الهاتف غير صحيح. اكتبيه مع رمز الدولة.",
+    photo: "لم نتمكن من استعمال هذه الصورة. جرّبي صورة أخرى (JPG أو PNG).",
   },
 };
 
@@ -48,8 +53,12 @@ const ES: AccountCopy = {
   phone: "Número de WhatsApp",
   phoneHint: "Con el prefijo del país, por ejemplo 34600000000. Así tu profesora puede escribirte.",
   avatar: "Foto",
-  avatarHint: "Elige un sticker que te represente.",
+  avatarHint: "Una foto clara de tu cara. Solo la ven tú, tu profesora y la escuela.",
   noAvatar: "Iniciales",
+  photoChoose: "Elegir foto",
+  photoChange: "Cambiar foto",
+  photoRemove: "Quitar foto",
+  photoSaving: "Guardando…",
   language: "Idioma de la web",
   save: "Guardar",
   password: "Contraseña",
@@ -72,6 +81,7 @@ const ES: AccountCopy = {
     wrongPassword: "La contraseña actual no es correcta.",
     passwordShort: "La contraseña nueva debe tener al menos 8 caracteres y coincidir en los dos campos.",
     phone: "El número no es válido. Escríbelo con el prefijo del país.",
+    photo: "No pudimos usar esa foto. Prueba con otra (JPG o PNG).",
   },
 };
 

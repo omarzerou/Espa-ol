@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { AccessScreen } from "@/components/student/access-screen";
-import { StickerBurst } from "@/components/student/learn/celebration";
+import { Confetti } from "@/components/student/learn/magic";
+import { Icon } from "@/components/app-shell/icons";
 import { fill } from "@/components/student/learn/dashboard-cards";
 import styles from "@/components/student/learn/learn.module.css";
 import { SpeakButton } from "@/components/student/learn/speak-button";
@@ -206,9 +207,9 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
 function Celebration({ lang, t, next }: { lang: Locale; t: StudentCopy["lessons"]; next?: LessonRow }) {
   return (
     <section className="relative mt-5 overflow-hidden rounded-[28px] bg-mint p-6 text-center ring-1 ring-mint" role="status">
-      <StickerBurst />
+      <Confetti />
       <div className={`${styles.pop} relative`}>
-        <Sticker name="glowing-star" size={64} className="mx-auto" />
+        <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-white text-mint-ink shadow-sm"><Icon name="check" className="h-8 w-8" /></span>
         <h2 className={`${styles.display} mt-2 text-[26px]`}>{t.celebrateTitle}</h2>
         <p className="mt-1 text-[15px] text-mint-ink">{fill(t.celebrateText, { xp: XP_LESSON_DONE })}</p>
         {next ? (

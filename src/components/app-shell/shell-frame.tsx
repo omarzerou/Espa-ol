@@ -11,10 +11,26 @@ import { activeItem, type NavItem } from "./nav-links";
 export const SIDEBAR_COOKIE = "sidebar_collapsed";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-const ShellContext = createContext<{ collapsed: boolean; toggle: () => void }>({ collapsed: false, toggle: () => {} });
+interface ShellState {
+  collapsed: boolean;
+  toggle: () => void;
+  /** Folded sidebar that opens over the page while the pointer is on it (student area). */
+  hoverExpand: boolean;
+  peek: boolean;
+  setPeek: (value: boolean) => void;
+}
 
-export function ShellFrame({ initialCollapsed, children }: { initialCollapsed: boolean; children: ReactNode }) {
+const ShellContext = createContext<ShellState>({ collapsed: false, toggle: () => {}, hoverExpand: false, peek: false, setPeek: () => {} });
+
+interface ShellFrameProps {
+  initialCollapsed: boolean;
+  hoverExpand?: boolean;
+  children: ReactNode;
+}
+
+export function ShellFrame({ initialCollapsed, hoverExpand = false, children }: ShellFrameProps) {
   const [collapsed, setCollapsed] = useState(initialCollapsed);
+  const [peek, setPeek] = useState(false);
   const toggle = useCallback(() => {
     setCollapsed((prev) => {
       document.cookie = `${SIDEBAR_COOKIE}=${prev ? "0" : "1"}; path=/; max-age=${COOKIE_MAX_AGE}; samesite=lax`;
@@ -34,11 +50,30 @@ export function ShellFrame({ initialCollapsed, children }: { initialCollapsed: b
   }, [toggle]);
 
   return (
-    <ShellContext.Provider value={{ collapsed, toggle }}>
-      <div data-collapsed={collapsed} className="group/shell flex min-h-dvh flex-1 bg-canvas text-ink md:bg-shell">
+    <ShellContext.Provider value={{ collapsed, toggle, hoverExpand, peek, setPeek }}>
+      <div data-collapsed={collapsed && !peek} className="group/shell flex min-h-dvh flex-1 bg-canvas text-ink md:bg-shell">
         {children}
       </div>
     </ShellContext.Provider>
+  );
+}
+
+/** The desktop sidebar. In hover mode a folded sidebar slides open over the page (a spacer keeps
+ *  the page still) and folds again when the pointer leaves, like Aceternity's animated sidebar. */
+export function SidebarPanel({ className, children }: { className: string; children: ReactNode }) {
+  const { collapsed, hoverExpand, peek, setPeek } = useContext(ShellContext);
+  const floating = hoverExpand && collapsed && peek;
+  const handlers = hoverExpand && collapsed ? { onMouseEnter: () => setPeek(true), onMouseLeave: () => setPeek(false) } : {};
+  return (
+    <>
+      {floating ? <div aria-hidden="true" className="hidden w-[4.5rem] shrink-0 md:block" /> : null}
+      <aside
+        {...handlers}
+        className={`${className} ${floating ? "md:fixed md:inset-y-0 md:start-0 md:z-40 md:bg-shell md:shadow-[8px_0_40px_-12px_rgb(94_22_49/0.25)]" : ""}`}
+      >
+        {children}
+      </aside>
+    </>
   );
 }
 

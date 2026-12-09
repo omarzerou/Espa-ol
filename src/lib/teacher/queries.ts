@@ -99,7 +99,7 @@ export interface StudentLessonState {
 }
 
 export interface TeacherStudentDetail {
-  student: Pick<Profile, "id" | "full_name" | "email" | "level" | "phone" | "avatar">;
+  student: Pick<Profile, "id" | "full_name" | "email" | "level" | "phone" | "photo_path">;
   access: Access;
   lessons: StudentLessonState[];
   engagement: Engagement;
@@ -111,7 +111,7 @@ export async function getMyStudent(ctx: AuthContext, studentId: string, now: Dat
   const supabase = await createClient();
   const { data: student } = await supabase
     .from("profiles")
-    .select("id, full_name, email, level, phone, avatar")
+    .select("id, full_name, email, level, phone, photo_path")
     .eq("id", studentId)
     .eq("teacher_id", ctx.userId)
     .maybeSingle<TeacherStudentDetail["student"]>();

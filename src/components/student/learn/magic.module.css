@@ -1,0 +1,96 @@
+/* Effects adapted from Magic UI (MIT) and Cult UI (MIT), rewritten without extra libraries.
+   All motion stops for prefers-reduced-motion. */
+
+/* Magic card: a soft rose glow follows the pointer. */
+.magic {
+  position: relative;
+  isolation: isolate;
+}
+.magic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(244 114 182 / 0.16), transparent 70%);
+}
+.magic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgb(225 29 72 / 0.55), transparent 70%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.magic:hover::before,
+.magic:hover::after {
+  opacity: 1;
+}
+
+/* Border beam: a short light that runs around the card's edge. */
+.beamFrame {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid transparent;
+  mask: linear-gradient(transparent, transparent) padding-box, linear-gradient(#000, #000) border-box;
+  mask-composite: intersect;
+}
+.beam {
+  position: absolute;
+  width: 90px;
+  aspect-ratio: 1;
+  background: linear-gradient(to left, #e11d48, #fb923c, transparent);
+  offset-path: rect(0 auto auto 0 round 28px);
+  animation: beam 7s linear infinite;
+}
+@keyframes beam {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+/* Progress ring draws itself on load. */
+.ring {
+  animation: ringIn 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ringIn {
+  from { stroke-dashoffset: var(--circ); }
+}
+
+/* Cards rise in one after another. */
+.rise {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* Live dot. */
+.ping {
+  animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping {
+  75%, 100% { transform: scale(2.2); opacity: 0; }
+}
+
+.confetti {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam, .ring, .rise, .ping { animation: none; }
+  .magic::before, .magic::after { transition: none; }
+}

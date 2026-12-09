@@ -1,17 +1,19 @@
 import { Avatar } from "@/components/account/avatar";
 import { BUTTON_DANGER, BUTTON_GHOST, BUTTON_SMALL, CARD, FIELD } from "@/components/ui/styles";
-import { AVATARS, stickerSrc } from "@/config/avatars";
+import { stickerSrc } from "@/config/avatars";
 import type { Locale } from "@/i18n/config";
 import { ACCOUNT_COPY } from "@/i18n/app/account-copy";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
-import { changeMyPassword, signOutEverywhere, updateMyProfile } from "@/lib/account/actions";
+import { changeMyPassword, removeMyPhoto, signOutEverywhere, updateMyProfile } from "@/lib/account/actions";
+import { signedPhotoUrl } from "@/lib/account/photo";
+import { PhotoUpload } from "./photo-upload";
 import { computeAccess } from "@/lib/auth/access";
 import { requireUser } from "@/lib/auth/dal";
 import type { Subscription } from "@/lib/auth/types";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
-const STATUS_KEYS = ["saved", "error", "passwordChanged", "wrongPassword", "passwordShort", "phone"] as const;
+const STATUS_KEYS = ["saved", "error", "passwordChanged", "wrongPassword", "passwordShort", "phone", "photo"] as const;
 type StatusKey = (typeof STATUS_KEYS)[number];
 
 function Hidden({ lang }: { lang: Locale }) {
@@ -26,6 +28,7 @@ export async function AccountPage({ lang, status }: { lang: Locale; status?: str
   const plans = ADMIN_COPY[lang].common.plans;
   const isStudent = ctx.profile.role === "student";
   const name = ctx.profile.full_name || ctx.email;
+  const photo = await signedPhotoUrl(ctx.profile.photo_path);
 
   let subs: Subscription[] = [];
   if (isStudent) {
@@ -45,7 +48,6 @@ export async function AccountPage({ lang, status }: { lang: Locale; status?: str
   return (
     <div className="mx-auto max-w-2xl space-y-4 py-4">
       <header className="flex items-center gap-4">
-        <Avatar name={name} avatar={ctx.profile.avatar} size={64} />
         <div className="min-w-0">
           <h1 className="text-[26px] font-semibold text-rose-900">{copy.title}</h1>
           <p className="text-[14px] text-muted">{copy.intro}</p>
@@ -60,6 +62,22 @@ export async function AccountPage({ lang, status }: { lang: Locale; status?: str
 
       <section className={CARD}>
         <h2 className="mb-4 text-[16px] font-semibold text-rose-900">{copy.profile}</h2>
+        <div className="mb-6 flex flex-wrap items-center gap-4 rounded-2xl bg-rose-50/60 p-4">
+          <Avatar name={name} photo={photo} size={72} ring />
+          <div className="min-w-0 flex-1 space-y-2">
+            <p className="text-[14px] font-medium text-ink">{copy.avatar}</p>
+            <p className="text-[12.5px] text-subtle">{copy.avatarHint}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <PhotoUpload key={ctx.profile.photo_path ?? "none"} lang={lang} hasPhoto={!!photo} labels={{ choose: copy.photoChoose, change: copy.photoChange, saving: copy.photoSaving, error: copy.status.photo }} />
+              {photo ? (
+                <form action={removeMyPhoto}>
+                  <Hidden lang={lang} />
+                  <button type="submit" className="text-[13px] text-rose-700 hover:underline">{copy.photoRemove}</button>
+                </form>
+              ) : null}
+            </div>
+          </div>
+        </div>
         <form action={updateMyProfile} className="space-y-5">
           <Hidden lang={lang} />
           <label className="block text-[13.5px] text-muted">
@@ -73,23 +91,6 @@ export async function AccountPage({ lang, status }: { lang: Locale; status?: str
             <span className="mt-1 block text-[12.5px] text-subtle">{copy.phoneHint}</span>
           </label>
 
-          <fieldset>
-            <legend className="text-[13.5px] text-muted">{copy.avatar}</legend>
-            <p className="mt-0.5 text-[12.5px] text-subtle">{copy.avatarHint}</p>
-            <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-9">
-              <label className="flex aspect-square cursor-pointer items-center justify-center rounded-2xl bg-rose-50 text-[11px] text-rose-800 ring-1 ring-rose-100 has-[:checked]:ring-2 has-[:checked]:ring-rose-500 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-rose-400">
-                <input type="radio" name="avatar" value="" defaultChecked={!ctx.profile.avatar} className="sr-only" />
-                <span className="text-center font-semibold" title={copy.noAvatar}>Aa</span>
-              </label>
-              {AVATARS.map((a) => (
-                <label key={a} className="flex aspect-square cursor-pointer items-center justify-center rounded-2xl bg-white ring-1 ring-rose-100 transition hover:bg-rose-50 has-[:checked]:bg-rose-50 has-[:checked]:ring-2 has-[:checked]:ring-rose-500 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-rose-400">
-                  <input type="radio" name="avatar" value={a} defaultChecked={ctx.profile.avatar === a} className="sr-only" aria-label={a} />
-                  {/* eslint-disable-next-line @next/next/no-img-element -- tiny local SVG sticker */}
-                  <img src={stickerSrc(a)} alt="" width={30} height={30} />
-                </label>
-              ))}
-            </div>
-          </fieldset>
 
           <fieldset>
             <legend className="text-[13.5px] text-muted">{copy.language}</legend>

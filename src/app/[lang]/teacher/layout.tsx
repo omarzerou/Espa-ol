@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { signedPhotoUrl } from "@/lib/account/photo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell/app-shell";
@@ -30,7 +31,7 @@ async function TeacherShell({ lang, children }: { lang: Locale; children: ReactN
     <AppShell
       lang={lang}
       area={copy.area}
-      user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, avatar: ctx.profile.avatar }}
+      user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, photo: await signedPhotoUrl(ctx.profile.photo_path) }}
       homeHref={`/${lang}/teacher`}
       accountHref={`/${lang}/teacher/account`}
       nav={[

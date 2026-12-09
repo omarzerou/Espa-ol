@@ -9,16 +9,16 @@ export const XP_LESSON_DONE = 20;
 const SCHOOL_TZ = "Europe/Madrid";
 
 export const ACHIEVEMENTS = [
-  { code: "first_lesson", sticker: "sparkles" },
-  { code: "five_lessons", sticker: "books" },
-  { code: "ten_lessons", sticker: "graduation-cap" },
-  { code: "level_done", sticker: "ribbon" },
-  { code: "streak_3", sticker: "fire" },
-  { code: "streak_7", sticker: "sun" },
-  { code: "streak_30", sticker: "castle" },
-  { code: "xp_100", sticker: "star" },
-  { code: "xp_500", sticker: "glowing-star" },
-  { code: "xp_1000", sticker: "bouquet" },
+  { code: "first_lesson", sticker: "sparkles", icon: "sparkle" },
+  { code: "five_lessons", sticker: "books", icon: "book" },
+  { code: "ten_lessons", sticker: "graduation-cap", icon: "teacher" },
+  { code: "level_done", sticker: "ribbon", icon: "medal" },
+  { code: "streak_3", sticker: "fire", icon: "bolt" },
+  { code: "streak_7", sticker: "sun", icon: "calendar" },
+  { code: "streak_30", sticker: "castle", icon: "trophy" },
+  { code: "xp_100", sticker: "star", icon: "target" },
+  { code: "xp_500", sticker: "glowing-star", icon: "sparkle" },
+  { code: "xp_1000", sticker: "bouquet", icon: "trophy" },
 ] as const;
 export type AchievementCode = (typeof ACHIEVEMENTS)[number]["code"];
 

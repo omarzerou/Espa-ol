@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AccessBadge, SectionTitle } from "@/components/admin/ui";
 import { Avatar } from "@/components/account/avatar";
+import { signedPhotoUrl } from "@/lib/account/photo";
 import { AchievementsCard, fill } from "@/components/student/learn/dashboard-cards";
 import { BUTTON_SMALL, CARD, FIELD } from "@/components/ui/styles";
 import { WhatsappLink } from "@/components/ui/whatsapp-link";
@@ -36,6 +37,8 @@ export default async function TeacherStudentPage({ params, searchParams }: PageP
 
   const { student: s, access, lessons, engagement, note } = detail;
   const name = s.full_name || s.email;
+  // RLS already limited this profile to her own students, so the photo may be signed.
+  const photo = await signedPhotoUrl(s.photo_path);
   const done = lessons.filter((l) => l.done).length;
   const stats = [
     { value: engagement.streak, label: copy.streak },
@@ -50,7 +53,7 @@ export default async function TeacherStudentPage({ params, searchParams }: PageP
       </Link>
 
       <header className="mt-3 mb-6 flex flex-wrap items-center gap-4">
-        <Avatar name={name} avatar={s.avatar} size={64} />
+        <Avatar name={name} photo={photo} size={64} ring />
         <div className="min-w-0 flex-1">
           <h1 className="text-[24px] font-semibold text-ink">{name}</h1>
           <p className="flex flex-wrap items-center gap-2 text-[13.5px] text-muted">

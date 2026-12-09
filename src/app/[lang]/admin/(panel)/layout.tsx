@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { signedPhotoUrl } from "@/lib/account/photo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell/app-shell";
@@ -48,7 +49,7 @@ async function AdminShell({ lang, children }: { lang: Locale; children: ReactNod
       lang={lang}
       area={ADMIN_COPY[lang].area}
       nav={nav}
-      user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, avatar: ctx.profile.avatar }}
+      user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, photo: await signedPhotoUrl(ctx.profile.photo_path) }}
       homeHref={root}
       accountHref={`${root}/account`}
     >
