@@ -87,7 +87,7 @@ export function BottomTabs({ items, dock = false }: { items: readonly NavItem[];
   const pathname = usePathname();
   const scroll = items.length > MAX_FIXED_TABS;
   const shell = dock
-    ? "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[26px] bg-white/80 p-1.5 shadow-[0_12px_40px_-12px_rgb(94_22_49/0.35)] ring-1 ring-rose-100 backdrop-blur-xl md:hidden"
+    ? "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[26px] bg-white/45 p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_16px_40px_-14px_rgb(190_24_93/0.4)] ring-1 ring-white/70 backdrop-blur-2xl backdrop-saturate-150 md:hidden"
     : "fixed inset-x-0 bottom-0 z-30 border-t border-rose-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden";
   return (
     <nav className={shell}>

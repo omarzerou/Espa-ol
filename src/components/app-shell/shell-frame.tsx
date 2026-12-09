@@ -53,10 +53,23 @@ export function ShellFrame({ initialCollapsed, hoverExpand = false, backdrop = f
 
   return (
     <ShellContext.Provider value={{ collapsed, toggle, hoverExpand, peek, setPeek }}>
-      <div data-collapsed={collapsed && !peek} className={`group/shell flex min-h-dvh flex-1 bg-canvas text-ink ${backdrop ? "md:bg-[radial-gradient(60%_50%_at_0%_0%,#ffd6e3_0%,transparent_70%),radial-gradient(50%_60%_at_100%_100%,#ffe6d6_0%,transparent_70%),radial-gradient(40%_40%_at_100%_0%,#fbe0ff_0%,transparent_70%),#fbf1f4] md:bg-fixed" : "md:bg-shell"}`}>
+      <div data-collapsed={collapsed && !peek} className={`group/shell relative isolate flex min-h-dvh flex-1 text-ink ${backdrop ? "bg-[#fbf0f4]" : "bg-canvas md:bg-shell"}`}>
+        {backdrop ? <GlassBackdrop /> : null}
         {children}
       </div>
     </ShellContext.Provider>
+  );
+}
+
+/** Soft rose and lilac blobs fixed behind the student area, so the frosted panels show. */
+function GlassBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <span className="absolute -start-[10%] -top-[15%] size-[55vmax] rounded-full bg-[#ff9ebd] opacity-60 blur-[90px]" />
+      <span className="absolute -end-[15%] top-[5%] size-[45vmax] rounded-full bg-[#d9b8ff] opacity-55 blur-[90px]" />
+      <span className="absolute -bottom-[20%] start-[25%] size-[50vmax] rounded-full bg-[#ffc9a8] opacity-55 blur-[100px]" />
+      <span className="absolute bottom-[10%] -end-[5%] size-[30vmax] rounded-full bg-[#ff7aa8] opacity-35 blur-[90px]" />
+    </div>
   );
 }
 

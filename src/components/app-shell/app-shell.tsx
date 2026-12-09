@@ -67,7 +67,7 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
   ];
   // Student area: the sidebar is a separate frosted-glass panel over a soft rose backdrop.
   const glass = playful
-    ? "md:m-2 md:h-[calc(100dvh-1rem)] md:rounded-[26px] md:bg-white/50 md:shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_20px_50px_-24px_rgb(94_22_49/0.35)] md:ring-1 md:ring-white/80 md:backdrop-blur-2xl md:backdrop-saturate-150"
+    ? "md:m-3 md:h-[calc(100dvh-1.5rem)] md:rounded-[28px] md:bg-white/35 md:shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_24px_60px_-28px_rgb(190_24_93/0.45)] md:ring-1 md:ring-white/70 md:backdrop-blur-3xl md:backdrop-saturate-[1.8]"
     : "";
   const signOutForm = (
     <form action={signOut}>
@@ -133,8 +133,8 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
       </SidebarPanel>
 
       <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pe-2">
-        <div className={`flex flex-1 flex-col md:rounded-[22px] md:shadow-[0_1px_3px_rgb(94_22_49/0.06)] md:ring-1 ${playful ? "md:bg-canvas/80 md:ring-white/80 md:backdrop-blur-xl" : "md:bg-canvas md:ring-rose-100/80"}`}>
-          <header className={`sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-rose-100 bg-white/90 px-4 backdrop-blur md:rounded-t-[22px] md:px-6 ${playful ? "md:bg-white/40 md:backdrop-blur-xl" : "md:bg-canvas/90"}`}>
+        <div className={`flex flex-1 flex-col md:rounded-[22px] ${playful ? "md:my-1" : "md:bg-canvas md:shadow-[0_1px_3px_rgb(94_22_49/0.06)] md:ring-1 md:ring-rose-100/80"}`}>
+          <header className={`sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-rose-100 bg-white/90 px-4 backdrop-blur md:rounded-t-[22px] md:px-6 ${playful ? "border-white/60 bg-white/40 backdrop-blur-2xl md:mt-2 md:rounded-[22px] md:border md:bg-white/30" : "md:bg-canvas/90"}`}>
             <Link href={homeHref} className="flex min-w-0 items-center gap-2 md:hidden">
               <Logo size={30} />
               <span className="truncate text-[15px] font-semibold text-rose-900">{SITE_CONFIG.brandName[lang]}</span>

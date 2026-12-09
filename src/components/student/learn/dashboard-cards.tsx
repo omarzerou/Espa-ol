@@ -19,7 +19,8 @@ export function fill(template: string, values: Record<string, string | number>):
 }
 
 /** White card with a hairline ring and a soft shadow: the base of every tile on the home page. */
-export const TILE = "rounded-[28px] bg-white p-5 ring-1 ring-rose-950/[0.06] shadow-[0_1px_2px_rgb(94_22_49/0.04),0_12px_32px_-18px_rgb(94_22_49/0.18)] md:p-6";
+/** Frosted glass: translucent white, strong blur, thin white edge and a soft rose shadow. */
+export const TILE = "rounded-[28px] bg-white/55 p-5 ring-1 ring-white/80 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.8),0_16px_40px_-22px_rgb(190_24_93/0.35)] md:p-6";
 
 /** Delay index for the staggered entrance. */
 export const rise = (i: number): { className: string; style: CSSProperties } => ({ className: magic.rise, style: { ["--i" as string]: i } });

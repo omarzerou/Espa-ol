@@ -98,7 +98,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 pb-6 pt-2">
-      <section {...rise(0)} className={`${rise(0).className} ${TILE} relative overflow-hidden bg-[radial-gradient(80%_120%_at_100%_0%,#ffe4ec_0%,transparent_60%),radial-gradient(60%_100%_at_0%_100%,#fff1e7_0%,transparent_60%),#fff] md:p-8`}>
+      <section {...rise(0)} className={`${rise(0).className} ${TILE} relative md:p-8`}>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <Avatar name={name} photo={photo} size={64} ring />
@@ -118,7 +118,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
               <p className="mt-1 text-[14.5px] text-muted">{copy.home.greetSub}</p>
             </div>
           </div>
-          <div className="flex items-center gap-4 self-start rounded-3xl bg-white/70 p-3 pe-5 ring-1 ring-rose-100 backdrop-blur sm:self-auto">
+          <div className="flex items-center gap-4 self-start rounded-3xl bg-white/50 p-3 pe-5 ring-1 ring-white/80 sm:self-auto">
             <ProgressRing value={done} max={lessons.length} size={92} stroke={9} label={`${copy.home.progress}: ${done}/${lessons.length}`}>
               <span className="text-[20px] font-semibold tracking-tight text-rose-950 tabular-nums" dir="ltr">{pct}%</span>
             </ProgressRing>
@@ -216,7 +216,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
               )}
             </section>
           ) : (
-            <section className={`${TILE} relative overflow-hidden bg-[linear-gradient(135deg,#fff1f5,#fff7ef)]`}>
+            <section className={`${TILE} relative overflow-hidden`}>
               <span className="flex size-10 items-center justify-center rounded-2xl bg-white text-rose-600 ring-1 ring-rose-100"><Icon name="live" className="h-5 w-5" /></span>
               <h2 className={`${styles.display} mt-3 text-[19px]`}>{copy.home.upsellTitle}</h2>
               <p className="mt-2 text-[14px] text-muted">{copy.home.upsellText}</p>
