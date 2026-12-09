@@ -2,16 +2,32 @@ import "server-only";
 import { headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// Login throttling: after this many failures in the window, the email (or IP) must wait.
-const FAILED_LOGIN_WINDOW_MIN = 15;
-const MAX_FAILED_PER_EMAIL = 5;
-const MAX_FAILED_PER_IP = 20;
+// Login throttling. Every attempt is written to the log before the password is checked, so
+// parallel requests count too. Limits, per 15 minutes: 8 tries for one email from one IP,
+// 30 from one IP, and 50 for one email from anywhere (spread-out guessing). Keying the
+// tight limit on email + IP stops a stranger from locking the owner out with a few tries.
+const LOGIN_WINDOW_MIN = 15;
+const MAX_PER_EMAIL_AND_IP = 8;
+const MAX_PER_IP = 30;
+const MAX_PER_EMAIL = 50;
+// A reset link from her email allows a new password without the old one for this long.
+const RECOVERY_WINDOW_MIN = 30;
+
+/** Client IP from headers our edge sets (Cloudflare overwrites cf-connecting-ip); never the
+ *  client-supplied left side of X-Forwarded-For. */
+function clientIp(h: Headers): string | null {
+  const cf = h.get("cf-connecting-ip")?.trim();
+  if (cf) return cf;
+  const real = h.get("x-real-ip")?.trim();
+  if (real) return real;
+  const hops = h.get("x-forwarded-for")?.split(",").map((v) => v.trim()).filter(Boolean) ?? [];
+  return hops.at(-1) ?? null;
+}
 
 export async function requestMeta() {
   const h = await headers();
-  const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
   return {
-    ip: forwarded || h.get("x-real-ip") || null,
+    ip: clientIp(h),
     userAgent: h.get("user-agent")?.slice(0, 300) ?? null,
   };
 }
@@ -41,26 +57,41 @@ export async function logActivity(entry: ActivityEntry): Promise<void> {
   }
 }
 
+function countSince(action: string, since: string) {
+  return createAdminClient().from("activity_log").select("id", { count: "exact", head: true }).eq("action", action).gte("created_at", since);
+}
+
+/** Records this login attempt, then says whether it is over the limits. */
 export async function isLoginThrottled(email: string): Promise<boolean> {
   const { ip } = await requestMeta();
-  const since = new Date(Date.now() - FAILED_LOGIN_WINDOW_MIN * 60_000).toISOString();
-  const admin = createAdminClient();
-  const byEmail = admin
+  const normalized = email.toLowerCase();
+  await logActivity({ action: "login_attempt", email: normalized });
+  const since = new Date(Date.now() - LOGIN_WINDOW_MIN * 60_000).toISOString();
+  const [emailIp, byIp, byEmail] = await Promise.all([
+    ip ? countSince("login_attempt", since).eq("email", normalized).eq("ip", ip) : countSince("login_attempt", since).eq("email", normalized).is("ip", null),
+    ip ? countSince("login_attempt", since).eq("ip", ip) : null,
+    countSince("login_attempt", since).eq("email", normalized),
+  ]);
+  return (
+    (emailIp.count ?? 0) > MAX_PER_EMAIL_AND_IP ||
+    (byIp?.count ?? 0) > MAX_PER_IP ||
+    (byEmail.count ?? 0) > MAX_PER_EMAIL
+  );
+}
+
+/** True when this user opened a password-reset link from her email in the last minutes and
+ *  has not set a password since. */
+export async function usedRecoveryLinkRecently(userId: string): Promise<boolean> {
+  const since = new Date(Date.now() - RECOVERY_WINDOW_MIN * 60_000).toISOString();
+  const { data } = await createAdminClient()
     .from("activity_log")
-    .select("id", { count: "exact", head: true })
-    .eq("action", "login_failed")
-    .eq("email", email.toLowerCase())
-    .gte("created_at", since);
-  const byIp = ip
-    ? admin
-        .from("activity_log")
-        .select("id", { count: "exact", head: true })
-        .eq("action", "login_failed")
-        .eq("ip", ip)
-        .gte("created_at", since)
-    : null;
-  const [emailRes, ipRes] = await Promise.all([byEmail, byIp]);
-  return (emailRes.count ?? 0) >= MAX_FAILED_PER_EMAIL || (ipRes?.count ?? 0) >= MAX_FAILED_PER_IP;
+    .select("action, created_at")
+    .eq("user_id", userId)
+    .in("action", ["recovery_link_used", "password_changed"])
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  return data?.[0]?.action === "recovery_link_used";
 }
 
 // The superadmin is whoever signs in with SUPERADMIN_EMAIL (kept only in .env.local) once that

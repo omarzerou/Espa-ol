@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { BUTTON_SMALL } from "@/components/ui/styles";
+import { isAllowedMeetingUrl } from "@/config/live";
 
 interface JoinButtonProps {
   startsAt: string;
@@ -24,7 +25,8 @@ export function JoinButton({ startsAt, durationMin, url, label, closedHint, noLi
     return () => clearInterval(id);
   }, []);
 
-  if (!url) return <span className="text-[13px] text-subtle">{noLinkLabel}</span>;
+  // Only links to the allowed meeting hosts are ever shown (the database enforces it too).
+  if (!url || !isAllowedMeetingUrl(url)) return <span className="text-[13px] text-subtle">{noLinkLabel}</span>;
   const start = Date.parse(startsAt);
   const open = now !== null && now >= start - OPENS_BEFORE_MS && now <= start + durationMin * 60_000;
   if (!open) return <span className="text-[13px] text-subtle">{closedHint}</span>;

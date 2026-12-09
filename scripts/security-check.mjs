@@ -62,6 +62,7 @@ for (const [col, val] of [["role", "teacher"], ["role", "superadmin"], ["level",
 
 // ---- teacher
 const T = await as(env.TEST_TEACHER_EMAIL, env.TEST_TEACHER_PASSWORD);
+{ const r = await T.c.from("profiles").select("role").eq("id", T.id).single(); if (r.data?.role !== "teacher") results.push(`NOTE  the test teacher account has role "${r.data?.role}": teacher checks below run with that role (promote it in /admin to test real teacher paths)`); }
 { const r = await T.c.from("profiles").select("id, teacher_id, role"); ok("teacher sees only self + own students", !r.error && r.data.every((x) => x.id === T.id || x.teacher_id === T.id), `rows=${r.data?.length}`); }
 { const r = await T.c.from("profiles").update({ level: "B1" }).neq("id", T.id).select(); ok("teacher cannot change student level", denied(r), r.error?.message?.slice(0, 50)); }
 { const r = await T.c.from("profiles").update({ role: "superadmin" }).eq("id", T.id).select(); ok("teacher cannot make herself superadmin", denied(r)); }
@@ -71,6 +72,9 @@ const T = await as(env.TEST_TEACHER_EMAIL, env.TEST_TEACHER_PASSWORD);
 { const r = await T.c.from("teacher_notes").insert({ teacher_id: T.id, student_id: "00000000-0000-0000-0000-000000000000", body: "x" }).select(); ok("teacher cannot note non-students", denied(r), r.error?.code); }
 { const r = await T.c.from("activity_log").select("*").limit(1); ok("teacher cannot read audit log", denied(r)); }
 { const r = await T.c.from("lessons").update({ title: { es: "hack" } }).neq("id", "00000000-0000-0000-0000-000000000000").select(); ok("teacher cannot rename lessons", denied(r), r.error?.code); }
+
+{ const r = await T.c.from("live_classes").insert({ teacher_id: T.id, level: "A1", title: "x", starts_at: "2030-01-01T10:00:00Z", meet_url: "https://evil.example/login" }).select(); ok("teacher cannot store a non-Meet link", denied(r), r.error?.code); if (!r.error) await T.c.from("live_classes").delete().eq("id", r.data[0].id); }
+{ const lessons = await T.c.from("lessons").select("id, level").neq("level", "A1").limit(1); const id = lessons.data?.[0]?.id; if (id) { const r = await S.c.from("progress").insert({ student_id: S.id, lesson_id: id }).select(); ok("student cannot mark a higher-level lesson done", denied(r), r.error?.code); if (!r.error) await S.c.from("progress").delete().eq("lesson_id", id); } }
 
 console.log(results.join("\n"));
 console.log(`\n${results.filter((r) => r.startsWith("FAIL")).length} FAIL / ${results.length}`);

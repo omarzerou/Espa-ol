@@ -117,7 +117,8 @@ export async function listActivity(lang: Locale, onlyFailed: boolean): Promise<A
     .select("id, user_id, email, action, ip, user_agent, created_at")
     .order("created_at", { ascending: false })
     .limit(onlyFailed ? 50 : 100);
-  query = onlyFailed ? query.in("action", ["login_failed", "login_throttled"]) : query;
+  // Every login attempt is logged for throttling; the readable log shows outcomes only.
+  query = onlyFailed ? query.in("action", ["login_failed", "login_throttled"]) : query.neq("action", "login_attempt");
   const { data } = await query.returns<ActivityRow[]>();
   return data ?? [];
 }

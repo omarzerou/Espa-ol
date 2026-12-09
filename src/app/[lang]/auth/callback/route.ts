@@ -18,7 +18,9 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/[lang]/auth/
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error && data.user) {
       await ensureSuperadminRole(data.user);
-      await logActivity({ action: "email_link_used", userId: data.user.id, email: data.user.email });
+      // A reset-password link is what allows setting a new password without the old one.
+      const recovery = target.startsWith(`/${lang}/reset-password`);
+      await logActivity({ action: recovery ? "recovery_link_used" : "email_link_used", userId: data.user.id, email: data.user.email });
       return NextResponse.redirect(`${origin}${target}`);
     }
   }

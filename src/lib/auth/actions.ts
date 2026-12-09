@@ -4,7 +4,7 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
 import type { AuthErrorKey } from "@/i18n/app/auth-copy";
 import { createClient } from "@/lib/supabase/server";
 import { homePathFor } from "./dal";
-import { ensureSuperadminRole, isLoginThrottled, logActivity } from "./security";
+import { ensureSuperadminRole, isLoginThrottled, logActivity, usedRecoveryLinkRecently } from "./security";
 
 export interface AuthFormState {
   error?: AuthErrorKey;
@@ -124,6 +124,9 @@ export async function updatePassword(_prev: AuthFormState, formData: FormData): 
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return { error: "link" };
+  // Without the old password, only right after opening a reset link from her email; a session
+  // alone (for example a stolen cookie) must not be enough to take over the account.
+  if (!(await usedRecoveryLinkRecently(userData.user.id))) return { error: "link" };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     if (error.code === "same_password" || error.code === "weak_password") return { error: "passwordShort" };
