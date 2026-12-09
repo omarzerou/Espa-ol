@@ -11,6 +11,8 @@ export interface NavItem {
   exact?: boolean;
   /** Other path prefixes that also belong to this item. */
   also?: readonly string[];
+  /** Sidebar group title; consecutive items with the same group are listed together. */
+  group?: string;
 }
 
 function isActive(pathname: string, item: NavItem) {
@@ -18,28 +20,62 @@ function isActive(pathname: string, item: NavItem) {
   return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-export function SidebarLinks({ items }: { items: readonly NavItem[] }) {
+export function activeItem(pathname: string, items: readonly NavItem[]): NavItem | undefined {
+  return items.find((item) => isActive(pathname, item));
+}
+
+interface NavGroup {
+  title?: string;
+  items: NavItem[];
+}
+
+function groupsOf(items: readonly NavItem[]): NavGroup[] {
+  return items.reduce<NavGroup[]>((groups, item) => {
+    const last = groups.at(-1);
+    if (last && last.title === item.group) {
+      return [...groups.slice(0, -1), { ...last, items: [...last.items, item] }];
+    }
+    return [...groups, { title: item.group, items: [item] }];
+  }, []);
+}
+
+// Labels hide when the sidebar is folded to icons (data-collapsed on the shell frame).
+const FOLD_HIDE = "group-data-[collapsed=true]/shell:hidden";
+
+export function SidebarLinks({ items, label }: { items: readonly NavItem[]; label: string }) {
   const pathname = usePathname();
   return (
-    <ul className="space-y-1">
-      {items.map((item) => {
-        const active = isActive(pathname, item);
-        return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[14.5px] transition-colors ${
-                active ? "bg-rose-50 font-medium text-rose-800" : "text-muted hover:bg-rose-50/60 hover:text-rose-800"
-              }`}
-            >
-              <Icon name={item.icon} />
-              {item.label}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="space-y-5">
+      {groupsOf(items).map((group, i) => (
+        <div key={group.title ?? i}>
+          {group.title ? (
+            <p className={`mb-1.5 px-2.5 text-[11.5px] font-medium text-rose-900/45 ${FOLD_HIDE}`}>{group.title}</p>
+          ) : null}
+          <ul className="space-y-0.5" aria-label={group.title ?? label}>
+            {group.items.map((item) => {
+              const active = isActive(pathname, item);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    title={item.label}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-[14px] transition-colors group-data-[collapsed=true]/shell:justify-center group-data-[collapsed=true]/shell:px-0 ${
+                      active
+                        ? "bg-white font-medium text-rose-800 shadow-[0_1px_2px_rgb(94_22_49/0.08)] ring-1 ring-rose-100"
+                        : "text-rose-950/70 hover:bg-white/70 hover:text-rose-800"
+                    }`}
+                  >
+                    <Icon name={item.icon} className={`h-[18px] w-[18px] shrink-0 ${active ? "text-rose-600" : ""}`} />
+                    <span className={`truncate ${FOLD_HIDE}`}>{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -59,9 +95,11 @@ export function BottomTabs({ items }: { items: readonly NavItem[] }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 px-0.5 py-2 text-[10.5px] leading-tight ${active ? "text-rose-700" : "text-subtle"}`}
+                className={`flex flex-col items-center gap-1 px-0.5 pb-2 pt-1.5 text-[10.5px] leading-tight ${active ? "font-medium text-rose-700" : "text-subtle"}`}
               >
-                <Icon name={item.icon} className="h-[22px] w-[22px]" />
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? "bg-rose-100" : ""}`}>
+                  <Icon name={item.icon} className="h-[20px] w-[20px]" />
+                </span>
                 <span className="w-full truncate text-center">{item.label}</span>
               </Link>
             </li>
@@ -73,12 +111,17 @@ export function BottomTabs({ items }: { items: readonly NavItem[] }) {
 }
 
 // Switches language while staying on the same page.
-export function LangSwitch({ lang }: { lang: "ar" | "es" }) {
+export function LangSwitch({ lang, withIcon = false }: { lang: "ar" | "es"; withIcon?: boolean }) {
   const pathname = usePathname();
   const other = lang === "ar" ? "es" : "ar";
   const href = pathname.replace(/^\/(ar|es)(?=\/|$)/, `/${other}`);
   return (
-    <Link href={href} hrefLang={other} className="text-[12.5px] text-subtle hover:text-rose-700">
+    <Link
+      href={href}
+      hrefLang={other}
+      className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] text-muted transition-colors hover:bg-rose-50 hover:text-rose-800"
+    >
+      {withIcon ? <Icon name="language" className="h-4 w-4" /> : null}
       {other === "ar" ? "العربية" : "Español"}
     </Link>
   );

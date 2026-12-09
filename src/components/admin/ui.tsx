@@ -8,7 +8,7 @@ import type { Access } from "@/lib/auth/access";
 
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3 pb-5 pt-2 md:pt-4">
+    <div className="flex flex-wrap items-end justify-between gap-3 pb-5 pt-1">
       <h1 className={`${base.display} text-[28px] text-rose-900 md:text-[34px]`}>{title}</h1>
       {children}
     </div>
@@ -33,9 +33,13 @@ export function StatusBanner({ lang, status }: { lang: Locale; status?: string |
 
 export function StatCard({ label, value, tone = "default" }: { label: string; value: number; tone?: "default" | "warn" }) {
   return (
-    <div className={`rounded-3xl p-5 ring-1 ${tone === "warn" ? "bg-peach/60 ring-peach" : "bg-white ring-rose-100"}`}>
+    <div
+      className={`flex flex-col justify-between rounded-[20px] p-5 shadow-[0_1px_2px_rgb(94_22_49/0.05)] ring-1 ${
+        tone === "warn" ? "bg-gradient-to-t from-peach/70 to-white ring-peach" : "bg-gradient-to-t from-rose-50/80 to-white ring-rose-100"
+      }`}
+    >
       <p className="text-[13px] text-muted">{label}</p>
-      <p className="mt-2 text-[32px] font-semibold leading-none text-rose-900 tabular-nums">{value}</p>
+      <p className="mt-3 text-[30px] font-semibold leading-none tracking-tight text-rose-900 tabular-nums">{value}</p>
     </div>
   );
 }

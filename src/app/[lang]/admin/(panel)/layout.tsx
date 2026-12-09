@@ -29,16 +29,19 @@ async function AdminShell({ lang, children }: { lang: Locale; children: ReactNod
   const ctx = await requireSuperadmin(lang);
   const copy = ADMIN_COPY[lang].nav;
   const root = `/${lang}/admin`;
+  const groups = lang === "ar"
+    ? { school: "المدرسة", content: "المحتوى", system: "النظام" }
+    : { school: "Escuela", content: "Contenido", system: "Sistema" };
   const nav: NavItem[] = [
-    { href: root, label: copy.overview, icon: "home", exact: true },
-    { href: `${root}/users`, label: copy.users, icon: "users" },
-    { href: `${root}/teachers`, label: copy.teachers, icon: "teacher" },
-    { href: `${root}/content`, label: CONTENT_COPY[lang].nav, icon: "layers" },
-    { href: `${root}/site`, label: CONTENT_COPY[lang].site, icon: "globe" },
-    { href: `${root}/payments`, label: copy.payments, icon: "payments" },
-    { href: `${root}/live`, label: copy.live, icon: "live" },
-    { href: `${root}/security`, label: copy.security, icon: "shield" },
-    { href: `${root}/settings`, label: copy.settings, icon: "settings" },
+    { href: root, label: copy.overview, icon: "home", exact: true, group: groups.school },
+    { href: `${root}/users`, label: copy.users, icon: "users", group: groups.school },
+    { href: `${root}/teachers`, label: copy.teachers, icon: "teacher", group: groups.school },
+    { href: `${root}/payments`, label: copy.payments, icon: "payments", group: groups.school },
+    { href: `${root}/live`, label: copy.live, icon: "live", group: groups.school },
+    { href: `${root}/content`, label: CONTENT_COPY[lang].nav, icon: "layers", group: groups.content },
+    { href: `${root}/site`, label: CONTENT_COPY[lang].site, icon: "globe", group: groups.content },
+    { href: `${root}/security`, label: copy.security, icon: "shield", group: groups.system },
+    { href: `${root}/settings`, label: copy.settings, icon: "settings", group: groups.system },
   ];
   return (
     <AppShell

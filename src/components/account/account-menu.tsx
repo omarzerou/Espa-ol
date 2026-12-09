@@ -15,11 +15,15 @@ interface AccountMenuProps {
   links: readonly AccountMenuLink[];
   /** The sign-out form (a server action), rendered at the bottom. */
   footer: ReactNode;
+  /** "up" opens above the trigger (sidebar footer); "down" below it (top bar). */
+  placement?: "up" | "down";
+  /** Classes for the trigger; the default is a round avatar button. */
+  triggerClassName?: string;
 }
 
 // Avatar button that opens a small menu. Built on <details> so it works before hydration;
 // the script only closes it on outside click, Escape or navigation.
-export function AccountMenu({ label, trigger, name, email, links, footer }: AccountMenuProps) {
+export function AccountMenu({ label, trigger, name, email, links, footer, placement = "down", triggerClassName }: AccountMenuProps) {
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -42,11 +46,13 @@ export function AccountMenu({ label, trigger, name, email, links, footer }: Acco
     <details ref={ref} className="group relative">
       <summary
         aria-label={label}
-        className="flex cursor-pointer list-none items-center rounded-full p-0.5 ring-2 ring-transparent transition hover:ring-rose-200 group-open:ring-rose-300 [&::-webkit-details-marker]:hidden"
+        className={`flex cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden ${
+          triggerClassName ?? "rounded-full p-0.5 ring-2 ring-transparent transition hover:ring-rose-200 group-open:ring-rose-300"
+        }`}
       >
         {trigger}
       </summary>
-      <div className="absolute end-0 z-40 mt-2 w-64 overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_-12px_rgba(94,22,49,0.35)] ring-1 ring-rose-100">
+      <div className={`absolute z-40 w-64 ${placement === "up" ? "bottom-full start-0 mb-2" : "end-0 mt-2"} overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_-12px_rgba(94,22,49,0.35)] ring-1 ring-rose-100`}>
         <div className="border-b border-rose-100 px-4 py-3">
           <p className="truncate text-[14px] font-semibold text-ink">{name}</p>
           <p className="truncate text-[12.5px] text-subtle" dir="ltr">{email}</p>

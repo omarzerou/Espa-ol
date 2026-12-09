@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { AccountMenu, type AccountMenuLink } from "@/components/account/account-menu";
 import { Avatar } from "@/components/account/avatar";
+import { stickerSrc } from "@/config/avatars";
 import { SITE_CONFIG } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 import { ACCOUNT_COPY } from "@/i18n/app/account-copy";
 import { signOut } from "@/lib/auth/actions";
 import { Icon } from "./icons";
 import { BottomTabs, LangSwitch, SidebarLinks, type NavItem } from "./nav-links";
+import { Breadcrumb, SIDEBAR_COOKIE, ShellFrame, SidebarToggle } from "./shell-frame";
 
 export interface ShellUser {
   name: string;
@@ -31,67 +34,114 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-// Layout of every private area: sidebar on desktop, tab bar at the bottom on mobile,
-// and an avatar menu (account, plan, public site, sign out) in the top bar.
-export function AppShell({ lang, area, nav, tabs, user, homeHref, accountHref, planHref, children }: AppShellProps) {
+const TOGGLE_LABEL: Record<Locale, string> = { es: "Mostrar u ocultar el menú", ar: "إظهار القائمة أو إخفاؤها" };
+const FOLD_HIDE = "group-data-[collapsed=true]/shell:hidden";
+
+function Logo({ size }: { size: number }) {
+  return (
+    <span style={{ width: size, height: size }} className="flex shrink-0 items-center justify-center rounded-xl bg-rose-600 shadow-[inset_0_-2px_0_rgb(0_0_0/0.15)]">
+      {/* eslint-disable-next-line @next/next/no-img-element -- tiny local SVG sticker */}
+      <img src={stickerSrc("tulip")} alt="" width={size * 0.62} height={size * 0.62} className="brightness-0 invert" />
+    </span>
+  );
+}
+
+// Layout of every private area, after the shadcn "inset sidebar" block in the brand colours:
+// on desktop a foldable sidebar (brand, grouped links, the user card that opens the account
+// menu) on a blush frame, and the page in a rounded panel with a header and breadcrumb.
+// On mobile: a top bar with the avatar menu and a tab bar at the bottom.
+export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountHref, planHref, children }: AppShellProps) {
   const copy = ACCOUNT_COPY[lang].menu;
+  const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "1";
   const links: AccountMenuLink[] = [
     { href: accountHref, label: copy.account },
     ...(planHref ? [{ href: planHref, label: copy.plan }] : []),
     { href: `/${lang}`, label: copy.site },
   ];
-
-  const brand = (size: "lg" | "sm") => (
-    <Link href={homeHref} className="block min-w-0">
-      <span className={`block truncate font-semibold text-rose-900 ${size === "lg" ? "text-[17px]" : "text-[15px]"}`}>
-        {SITE_CONFIG.brandName[lang]}
-      </span>
-      <span className={`block uppercase tracking-[0.14em] text-rose-500 ${size === "lg" ? "mt-0.5 text-[12px]" : "text-[11px]"}`}>{area}</span>
-    </Link>
+  const signOutForm = (
+    <form action={signOut}>
+      <input type="hidden" name="lang" value={lang} />
+      <button type="submit" className="flex w-full items-center gap-2 py-1 text-[14px] text-rose-700 hover:underline">
+        <Icon name="logout" className="h-4 w-4 rtl:-scale-x-100" />
+        {copy.signOut}
+      </button>
+    </form>
   );
 
   return (
-    <div className="flex min-h-dvh flex-1 bg-canvas text-ink">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-e border-rose-100 bg-white px-4 py-6 md:flex">
-        <div className="px-3.5">{brand("lg")}</div>
-        <nav className="mt-8 flex-1" aria-label={area}>
-          <SidebarLinks items={nav} />
-        </nav>
-        <Link href={accountHref} className="flex items-center gap-3 rounded-2xl px-3.5 py-2.5 hover:bg-rose-50/60">
-          <Avatar name={user.name} avatar={user.avatar} size={34} />
-          <span className="min-w-0">
-            <span className="block truncate text-[13.5px] font-medium text-ink">{user.name}</span>
-            <span className="block text-[12px] text-subtle">{copy.account}</span>
+    <ShellFrame initialCollapsed={collapsed}>
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-3 py-3 transition-[width] duration-200 group-data-[collapsed=true]/shell:w-[4.5rem] md:flex motion-reduce:transition-none">
+        <Link href={homeHref} className="flex items-center gap-2.5 rounded-xl p-1.5 hover:bg-white/60 group-data-[collapsed=true]/shell:justify-center" title={SITE_CONFIG.brandName[lang]}>
+          <Logo size={34} />
+          <span className={`min-w-0 ${FOLD_HIDE}`}>
+            <span className="block truncate text-[14.5px] font-semibold leading-tight text-rose-900">{SITE_CONFIG.brandName[lang]}</span>
+            <span className="block truncate text-[12px] text-rose-900/55">{area}</span>
           </span>
         </Link>
+
+        <nav className="mt-6 flex-1 overflow-y-auto" aria-label={area}>
+          <SidebarLinks items={nav} label={area} />
+        </nav>
+
+        <div className={`mb-2 space-y-0.5 ${FOLD_HIDE}`}>
+          <Link href={`/${lang}`} className="flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-rose-950/60 hover:bg-white/70 hover:text-rose-800">
+            <Icon name="external" className="h-4 w-4 rtl:-scale-x-100" />
+            {copy.site}
+          </Link>
+          <div className="[&>a]:flex [&>a]:w-full [&>a]:gap-2.5 [&>a]:px-2.5 [&>a]:text-rose-950/60 [&>a:hover]:bg-white/70">
+            <LangSwitch lang={lang} withIcon />
+          </div>
+        </div>
+
+        <AccountMenu
+          label={copy.open}
+          name={user.name}
+          email={user.email}
+          links={links}
+          placement="up"
+          triggerClassName="w-full gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-white/70 group-open:bg-white group-open:shadow-sm group-data-[collapsed=true]/shell:justify-center"
+          trigger={
+            <>
+              <Avatar name={user.name} avatar={user.avatar} size={34} />
+              <span className={`min-w-0 flex-1 text-start ${FOLD_HIDE}`}>
+                <span className="block truncate text-[13.5px] font-medium leading-tight text-ink">{user.name}</span>
+                <span className="block truncate text-[12px] text-subtle" dir="ltr">{user.email}</span>
+              </span>
+              <Icon name="chevrons" className={`h-4 w-4 shrink-0 text-subtle ${FOLD_HIDE}`} />
+            </>
+          }
+          footer={signOutForm}
+        />
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-rose-100 bg-white/90 px-4 py-2.5 backdrop-blur md:static md:border-0 md:bg-transparent md:px-10 md:pt-4 md:backdrop-blur-none">
-          <div className="min-w-0 md:hidden">{brand("sm")}</div>
-          <div className="ms-auto flex items-center gap-4">
-            <LangSwitch lang={lang} />
-            <AccountMenu
-              label={copy.open}
-              name={user.name}
-              email={user.email}
-              links={links}
-              trigger={<Avatar name={user.name} avatar={user.avatar} size={36} />}
-              footer={
-                <form action={signOut}>
-                  <input type="hidden" name="lang" value={lang} />
-                  <button type="submit" className="flex w-full items-center gap-2 py-1 text-[14px] text-rose-700 hover:underline">
-                    <Icon name="logout" className="h-4 w-4" />
-                    {copy.signOut}
-                  </button>
-                </form>
-              }
-            />
-          </div>
-        </header>
-        <main className="flex-1 px-4 pb-28 pt-3 md:px-10 md:pb-12">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pe-2">
+        <div className="flex flex-1 flex-col md:rounded-[22px] md:bg-canvas md:shadow-[0_1px_3px_rgb(94_22_49/0.06)] md:ring-1 md:ring-rose-100/80">
+          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-rose-100 bg-white/90 px-4 backdrop-blur md:rounded-t-[22px] md:bg-canvas/90 md:px-6">
+            <Link href={homeHref} className="flex min-w-0 items-center gap-2 md:hidden">
+              <Logo size={30} />
+              <span className="truncate text-[15px] font-semibold text-rose-900">{SITE_CONFIG.brandName[lang]}</span>
+            </Link>
+            <SidebarToggle label={TOGGLE_LABEL[lang]} />
+            <span className="hidden h-4 w-px bg-rose-100 md:block" aria-hidden="true" />
+            <div className="hidden min-w-0 md:block">
+              <Breadcrumb area={area} items={nav} />
+            </div>
+            <div className="ms-auto flex items-center gap-2 md:hidden">
+              <LangSwitch lang={lang} />
+              <AccountMenu
+                label={copy.open}
+                name={user.name}
+                email={user.email}
+                links={links}
+                trigger={<Avatar name={user.name} avatar={user.avatar} size={34} />}
+                footer={signOutForm}
+              />
+            </div>
+          </header>
+          <main className="flex-1 px-4 pb-28 pt-4 md:px-8 md:pb-10 md:pt-6">{children}</main>
+        </div>
       </div>
       <BottomTabs items={tabs ?? nav} />
-    </div>
+    </ShellFrame>
   );
 }
