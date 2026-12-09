@@ -63,7 +63,7 @@ export function ResumeCard({ lang, copy, lessons, next }: { lang: Locale; copy: 
     <section className={`${V2_TILE} flex flex-wrap items-center gap-4 p-3.5 sm:flex-nowrap sm:gap-[18px] sm:px-4`}>
       <Link href={href} aria-label={title} className={`${s.btn} ${s.thumb} relative flex h-[64px] w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-[16px] sm:h-[84px] sm:w-[150px] sm:rounded-[18px]`}>
         <span className={`${s.pulse} flex size-[36px] items-center justify-center rounded-full bg-white sm:size-[42px]`}>
-          <Icon name="play" className="h-5 w-5 translate-x-px fill-current text-[#4A1026] rtl:-scale-x-100 sm:h-6 sm:w-6" />
+          <Icon name="play" className="h-5 w-5 translate-x-px fill-current text-[#4A1026] sm:h-6 sm:w-6" />
         </span>
         <span className="absolute bottom-0 start-0 h-[3px] bg-[#D93A6F]" style={{ width: `${pct}%` }} />
       </Link>
@@ -80,7 +80,7 @@ export function ResumeCard({ lang, copy, lessons, next }: { lang: Locale; copy: 
         </div>
       </div>
       <Link href={href} className={`${s.btn} ${s.go} inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#1d1d1f] px-[22px] text-[14px] font-semibold text-white sm:w-auto`}>
-        <Icon name="play" className="h-4 w-4 fill-current rtl:-scale-x-100" />
+        <Icon name="play" className="h-4 w-4 fill-current" />
         {done === 0 ? copy.startCta : copy.continueCta}
         <span className={s.arrow} aria-hidden="true">→</span>
       </Link>
@@ -240,7 +240,7 @@ function RoadNode({ href, state, label, current }: { href: string; state: NodeSt
     >
       {current ? <span aria-hidden="true" className={`${s.pulse} absolute inset-0 rounded-full`} /> : null}
       <span aria-hidden="true" className={s.shineSpot} />
-      <Icon name={look.icon} className={`${current ? "h-10 w-10 translate-x-0.5 fill-current rtl:-scale-x-100" : "h-8 w-8"}`} />
+      <Icon name={look.icon} className={`${current ? "h-10 w-10 translate-x-0.5 fill-current" : "h-8 w-8"}`} />
       {state === "locked" ? (
         <span aria-hidden="true" className="absolute -bottom-1 -end-1 flex size-6 items-center justify-center rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,.15)]">
           <Icon name="lock" className="h-3.5 w-3.5 text-[#A89AA5]" />
