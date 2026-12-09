@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { signedPhotoUrl } from "@/lib/account/photo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AdminBackdrop } from "@/components/admin/ui";
 import { AppShell } from "@/components/app-shell/app-shell";
 import type { NavItem } from "@/components/app-shell/nav-links";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -53,7 +54,9 @@ async function AdminShell({ lang, children }: { lang: Locale; children: ReactNod
       homeHref={root}
       accountHref={`${root}/account`}
     >
-      <div className="mx-auto w-full max-w-5xl">{children}</div>
+      <AdminBackdrop>
+        <div className="mx-auto w-full max-w-6xl">{children}</div>
+      </AdminBackdrop>
     </AppShell>
   );
 }

@@ -1,0 +1,137 @@
+/* Glass look of the superadmin panel (Admin V1 design). Admin-only: nothing here leaks
+   into the student or teacher areas. */
+
+/* Soft pink / lilac / peach backdrop behind every admin page. It stretches over the
+   padding of the shell's <main> so the gradient reaches the edges. */
+.backdrop {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  margin: -1rem -1rem -8rem;
+  padding: 1rem 1rem 8rem;
+  background: linear-gradient(160deg, #fbf1f5 0%, #f4eef8 50%, #fff3ea 100%);
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .backdrop {
+    margin: -1.5rem -2rem -2.5rem;
+    padding: 1.5rem 2rem 2.5rem;
+    border-radius: 0 0 22px 22px;
+  }
+}
+.blob {
+  position: absolute;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.blobPink {
+  inset-inline-start: -140px;
+  top: 160px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, #f7a6c2 0%, rgb(255 255 255 / 0) 70%);
+  opacity: 0.55;
+}
+.blobLilac {
+  inset-inline-end: -120px;
+  top: -100px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #c9b6f2 0%, rgb(255 255 255 / 0) 70%);
+  opacity: 0.5;
+}
+.blobPeach {
+  inset-inline-end: 200px;
+  bottom: -160px;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, #ffc9a8 0%, rgb(255 255 255 / 0) 70%);
+  opacity: 0.6;
+}
+
+/* White cards of the older admin pages (CARD, lists) take the glass look too. */
+.backdrop :global(.rounded-3xl.bg-white) {
+  background: rgb(255 255 255 / 0.6);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-radius: 26px;
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 14px 34px -18px rgb(120 40 80 / 0.25);
+  --tw-ring-color: rgb(255 255 255 / 0.8);
+}
+
+.tile {
+  background: rgb(255 255 255 / 0.55);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 26px;
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 14px 34px -18px rgb(120 40 80 / 0.25);
+  animation: up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+  min-width: 0;
+}
+.tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 22px 40px -18px rgb(120 40 80 / 0.25);
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgb(20 20 40 / 0.07);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -20px rgb(120 40 80 / 0.25);
+}
+
+.fadeUp {
+  animation: up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.bar {
+  transform-origin: bottom;
+  animation: grow 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.seg {
+  animation: fill 0.9s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.go .arrow {
+  display: inline-block;
+  transition: transform 0.3s;
+}
+.go:hover .arrow {
+  transform: translateX(5px);
+}
+:global([dir="rtl"]) .go:hover .arrow {
+  transform: translateX(-5px);
+}
+.btn {
+  transition: transform 0.2s;
+}
+.btn:hover {
+  transform: scale(1.05);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+
+@keyframes up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+@keyframes fill {
+  from { width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .fadeUp, .bar, .seg, .btn, .go .arrow {
+    animation: none;
+    transition: none;
+  }
+  .tile:hover, .btn:hover {
+    transform: none;
+  }
+}
