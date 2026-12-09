@@ -4,7 +4,8 @@ import type { Locale } from "@/i18n/config";
 import { computeAccess, type Access } from "@/lib/auth/access";
 import { homePathFor, requireUser, type AuthContext } from "@/lib/auth/dal";
 import type { LevelCode, Profile, Subscription } from "@/lib/auth/types";
-import { getEngagement, type Engagement } from "@/lib/student/engagement";
+import { getEngagement, schoolDay, type Engagement } from "@/lib/student/engagement";
+import { addDays, streakFrom, weekOf } from "@/lib/teacher/days";
 import { createClient } from "@/lib/supabase/server";
 
 // Teacher reads. RLS only returns the teacher's own students and own live classes.
@@ -21,38 +22,130 @@ export interface TeacherStudent {
   email: string;
   level: LevelCode;
   phone: string | null;
+  photo_path: string | null;
   access: Access;
+  /** Every lesson she completed, any level. */
   lessonsDone: number;
+  /** Published lessons of her current level, and how many of them she completed. */
+  levelTotal: number;
+  levelDone: number;
+  /** Consecutive active days ending today or yesterday. */
+  streak: number;
   /** Last school day with activity (YYYY-MM-DD), null if never. */
   lastActiveDay: string | null;
 }
 
-export async function listMyStudents(ctx: AuthContext): Promise<TeacherStudent[]> {
+interface ActivityRow {
+  student_id: string;
+  day: string;
+  xp: number;
+}
+
+interface ProgressRow {
+  student_id: string;
+  lesson_id: string;
+  completed_at: string;
+}
+
+interface StudentsData {
+  students: TeacherStudent[];
+  activity: ActivityRow[];
+  progress: ProgressRow[];
+}
+
+const ACTIVITY_ROWS = 5000;
+
+async function loadMyStudents(ctx: AuthContext, now: Date): Promise<StudentsData> {
   const supabase = await createClient();
   const { data: students } = await supabase
     .from("profiles")
-    .select("id, full_name, email, level, phone")
+    .select("id, full_name, email, level, phone, photo_path")
     .eq("teacher_id", ctx.userId)
     .order("full_name")
-    .returns<Pick<Profile, "id" | "full_name" | "email" | "level" | "phone">[]>();
+    .returns<Pick<Profile, "id" | "full_name" | "email" | "level" | "phone" | "photo_path">[]>();
   const ids = (students ?? []).map((s) => s.id);
-  if (ids.length === 0) return [];
+  if (ids.length === 0) return { students: [], activity: [], progress: [] };
 
-  const [subs, progress, activity] = await Promise.all([
+  const [subs, progress, activity, lessons] = await Promise.all([
     supabase.from("subscriptions").select("id, student_id, plan, starts_at, expires_at, notes").in("student_id", ids).returns<Subscription[]>(),
-    supabase.from("progress").select("student_id").in("student_id", ids),
-    supabase.from("student_activity").select("student_id, day").in("student_id", ids).order("day", { ascending: false }).limit(1000),
+    supabase.from("progress").select("student_id, lesson_id, completed_at").in("student_id", ids).returns<ProgressRow[]>(),
+    supabase.from("student_activity").select("student_id, day, xp").in("student_id", ids).order("day", { ascending: false }).limit(ACTIVITY_ROWS).returns<ActivityRow[]>(),
+    supabase.from("lessons").select("id, level").eq("published", true).returns<{ id: string; level: LevelCode }[]>(),
   ]);
+  const activityRows = activity.data ?? [];
+  const progressRows = progress.data ?? [];
+  const lessonRows = lessons.data ?? [];
+  const today = schoolDay(now);
+
+  const daysOf = new Map<string, Set<string>>();
   const lastDay = new Map<string, string>();
-  for (const row of (activity.data ?? []) as { student_id: string; day: string }[]) {
+  for (const row of activityRows) {
+    const set = daysOf.get(row.student_id) ?? new Set<string>();
+    set.add(row.day);
+    daysOf.set(row.student_id, set);
     if (!lastDay.has(row.student_id)) lastDay.set(row.student_id, row.day);
   }
-  return (students ?? []).map((s) => ({
-    ...s,
-    access: computeAccess((subs.data ?? []).filter((x) => x.student_id === s.id)),
-    lessonsDone: (progress.data ?? []).filter((p) => p.student_id === s.id).length,
-    lastActiveDay: lastDay.get(s.id) ?? null,
-  }));
+
+  const list = (students ?? []).map((s) => {
+    const levelLessons = new Set(lessonRows.filter((l) => l.level === s.level).map((l) => l.id));
+    const mine = progressRows.filter((p) => p.student_id === s.id);
+    return {
+      ...s,
+      access: computeAccess((subs.data ?? []).filter((x) => x.student_id === s.id), now),
+      lessonsDone: mine.length,
+      levelTotal: levelLessons.size,
+      levelDone: mine.filter((p) => levelLessons.has(p.lesson_id)).length,
+      streak: streakFrom(daysOf.get(s.id) ?? new Set(), today),
+      lastActiveDay: lastDay.get(s.id) ?? null,
+    };
+  });
+  return { students: list, activity: activityRows, progress: progressRows };
+}
+
+export async function listMyStudents(ctx: AuthContext, now: Date = new Date()): Promise<TeacherStudent[]> {
+  return (await loadMyStudents(ctx, now)).students;
+}
+
+export interface TeacherDashboard {
+  students: TeacherStudent[];
+  schedule: TeacherSchedule;
+  today: string;
+  /** Monday..Sunday of this school week, with the lessons her students completed each day. */
+  week: { day: string; lessons: number }[];
+  activeThisWeek: number;
+  activeLastWeek: number;
+  lessonsThisWeek: number;
+  xpThisWeek: number;
+  classesThisMonth: number;
+}
+
+/** Everything the teacher home shows, from her own students and classes only (RLS). */
+export async function getTeacherDashboard(ctx: AuthContext, now: Date): Promise<TeacherDashboard> {
+  const [{ students, activity, progress }, schedule] = await Promise.all([loadMyStudents(ctx, now), getMySchedule(ctx)]);
+  const today = schoolDay(now);
+  const thisWeek = weekOf(today);
+  const lastWeek = weekOf(addDays(thisWeek[0], -1));
+  const activeIn = (days: string[]) => new Set(activity.filter((a) => days.includes(a.day)).map((a) => a.student_id)).size;
+
+  const lessonsByDay = new Map<string, number>();
+  for (const p of progress) {
+    const day = schoolDay(new Date(p.completed_at));
+    if (thisWeek.includes(day)) lessonsByDay.set(day, (lessonsByDay.get(day) ?? 0) + 1);
+  }
+  const month = today.slice(0, 7);
+  const allClasses = [...schedule.upcoming, ...schedule.past];
+
+  return {
+    students,
+    schedule,
+    today,
+    week: thisWeek.map((day) => ({ day, lessons: lessonsByDay.get(day) ?? 0 })),
+    activeThisWeek: activeIn(thisWeek),
+    activeLastWeek: activeIn(lastWeek),
+    lessonsThisWeek: [...lessonsByDay.values()].reduce((sum, n) => sum + n, 0),
+    xpThisWeek: activity.filter((a) => thisWeek.includes(a.day)).reduce((sum, a) => sum + a.xp, 0),
+    classesThisMonth: allClasses.filter((c) => schoolDay(new Date(c.starts_at)).startsWith(month)).length,
+  };
 }
 
 export interface TeacherLiveClass {
