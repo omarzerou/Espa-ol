@@ -37,6 +37,7 @@ async function StudentShell({ lang, children }: { lang: Locale; children: React.
       nav={[
         { href: `/${lang}/app`, label: nav.home, icon: "home", exact: true },
         { href: `/${lang}/app/lessons`, label: nav.lessons, icon: "book" },
+        { href: `/${lang}/app/review`, label: nav.review, icon: "refresh", also: [`/${lang}/app/challenge`] },
         { href: `/${lang}/app/live`, label: nav.live, icon: "live" },
       ]}
     >

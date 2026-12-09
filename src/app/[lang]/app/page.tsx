@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChallengeCard, ReviewCard } from "@/components/practice/home-cards";
+import { challengeDoneToday, countDueReview } from "@/lib/student/practice";
 import { AccessScreen, expiryWarning } from "@/components/student/access-screen";
 import { JoinButton } from "@/components/student/join-button";
 import { Countdown } from "@/components/student/learn/countdown";
@@ -51,13 +53,16 @@ function DashboardSkeleton() {
 
 async function loadDashboard(userId: string, level: Parameters<typeof listLessons>[1], pro: boolean) {
   const now = new Date();
-  const [lessons, live, engagement] = await Promise.all([
+  const today = schoolDay(now);
+  const [lessons, live, engagement, challengeScore, dueReview] = await Promise.all([
     listLessons(userId, level),
     pro ? listUpcomingLive() : Promise.resolve([]),
     getEngagement(userId, now),
+    challengeDoneToday(userId, today),
+    countDueReview(userId, today),
   ]);
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "numeric", hourCycle: "h23" }).format(now));
-  return { lessons, live, engagement, hour, word: wordOfTheDay(schoolDay(now)) };
+  return { lessons, live, engagement, hour, word: wordOfTheDay(today), challengeScore, dueReview };
 }
 
 async function StudentHome({ lang }: { lang: Locale }) {
@@ -70,7 +75,7 @@ async function StudentHome({ lang }: { lang: Locale }) {
   const copy = STUDENT_COPY[lang];
   const accessCopy = ACCESS_COPY[lang];
   const isPro = access.plan === "pro";
-  const { lessons, live, engagement, hour, word } = await loadDashboard(ctx.userId, ctx.profile.level, isPro);
+  const { lessons, live, engagement, hour, word, challengeScore, dueReview } = await loadDashboard(ctx.userId, ctx.profile.level, isPro);
   const next = nextLesson(lessons);
   const greeting = hour < 6 ? copy.home.greetEvening : hour < 12 ? copy.home.greetMorning : hour < 20 ? copy.home.greetAfternoon : copy.home.greetEvening;
   const firstName = ctx.profile.full_name.split(" ")[0];
@@ -112,6 +117,11 @@ async function StudentHome({ lang }: { lang: Locale }) {
       ) : null}
 
       <ContinueCard lang={lang} copy={copy.home} lessons={lessons} next={next} />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ChallengeCard lang={lang} score={challengeScore} />
+        <ReviewCard lang={lang} due={dueReview} />
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <StreakCard lang={lang} copy={copy.home} engagement={engagement} />

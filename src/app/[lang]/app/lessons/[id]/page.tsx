@@ -7,6 +7,8 @@ import { StickerBurst } from "@/components/student/learn/celebration";
 import { fill } from "@/components/student/learn/dashboard-cards";
 import styles from "@/components/student/learn/learn.module.css";
 import { SpeakButton } from "@/components/student/learn/speak-button";
+import { PracticePanel } from "@/components/practice/practice-panel";
+import { availableGames } from "@/lib/practice/build";
 import { BUTTON_GHOST, BUTTON_PRIMARY, BUTTON_SMALL } from "@/components/ui/styles";
 import { stickerSrc } from "@/config/avatars";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -21,7 +23,7 @@ import { getLessonNote, lessonLevel, lessonTitle, listLessons, requireStudent, r
 export const instant = false;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TABS = ["video", "reading", "vocab", "notes"] as const;
+const TABS = ["video", "reading", "vocab", "practice", "notes"] as const;
 type Tab = (typeof TABS)[number];
 
 export default async function LessonPage({ params, searchParams }: PageProps<"/[lang]/app/lessons/[id]">) {
@@ -108,7 +110,7 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
             <p role="alert" className="mt-4 rounded-2xl bg-rose-50 px-4 py-3 text-[14px] text-rose-800 ring-1 ring-rose-200">{t.error}</p>
           ) : null}
 
-          <div role="tablist" aria-label={lessonTitle(lesson, lang)} className="mt-6 flex gap-1 rounded-full bg-white p-1 ring-1 ring-rose-100">
+          <div role="tablist" aria-label={lessonTitle(lesson, lang)} className="mt-6 flex gap-1 overflow-x-auto rounded-full bg-white p-1 ring-1 ring-rose-100 [scrollbar-width:none]">
             {tabs.map((key) => (
               <Link
                 key={key}
@@ -116,7 +118,7 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
                 aria-selected={tab === key}
                 href={key === "video" ? base : `${base}?tab=${key}`}
                 scroll={false}
-                className={`flex-1 whitespace-nowrap rounded-full px-2 py-2 text-center text-[13.5px] font-medium transition ${
+                className={`flex-1 whitespace-nowrap rounded-full px-3 py-2 text-center text-[13.5px] font-medium transition ${
                   tab === key ? "bg-rose-900 text-white" : "text-muted hover:bg-rose-50"
                 }`}
               >
@@ -130,6 +132,7 @@ async function Lesson({ lang, id, tab, done: justDone, status }: LessonProps) {
             {tab === "video" ? <VideoPanel lesson={lesson} t={t} files={files} /> : null}
             {tab === "reading" ? <ReadingPanel lang={lang} text={reading} files={readingFiles} t={t} /> : null}
             {tab === "vocab" ? <VocabPanel lesson={lesson} t={t} listen={copy.home.listen} /> : null}
+            {tab === "practice" ? <PracticePanel lang={lang} lessonId={lesson.id} games={availableGames(lesson.vocab, lesson.exercises)} /> : null}
             {tab === "notes" ? (
               <form action={saveLessonNote} className="rounded-[28px] bg-white p-5 ring-1 ring-rose-100">
                 <input type="hidden" name="lang" value={lang} />

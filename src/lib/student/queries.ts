@@ -4,7 +4,8 @@ import type { Locale } from "@/i18n/config";
 import { computeAccess, type Access } from "@/lib/auth/access";
 import { homePathFor, requireUser, type AuthContext } from "@/lib/auth/dal";
 import { LEVEL_CODES, type LevelCode, type Subscription } from "@/lib/auth/types";
-import type { VocabItem } from "@/lib/content/types";
+import { safeExercises, safeVocab } from "@/lib/content/format";
+import type { Exercise, VocabItem } from "@/lib/content/types";
 
 export type { VocabItem };
 import { getPublicSettings } from "@/lib/public-settings";
@@ -38,6 +39,7 @@ export interface LessonRow {
   title: Partial<Record<Locale, string>>;
   description: Partial<Record<Locale, string>>;
   vocab: VocabItem[];
+  exercises: Exercise[];
   body: Partial<Record<Locale, string>>;
   video_kind: "none" | "upload" | "url";
   video_url: string | null;
@@ -47,13 +49,13 @@ export interface LessonRow {
 export async function listLessons(studentId: string, level: LevelCode): Promise<LessonRow[]> {
   const supabase = await createClient();
   const [lessons, progress] = await Promise.all([
-    supabase.from("lessons").select("id, level, sort, title, description, vocab, body, video_kind, video_url").eq("level", level).order("sort"),
+    supabase.from("lessons").select("id, level, sort, title, description, vocab, exercises, body, video_kind, video_url").eq("level", level).order("sort"),
     supabase.from("progress").select("lesson_id").eq("student_id", studentId),
   ]);
   const done = new Set((progress.data ?? []).map((p) => p.lesson_id as string));
   return (lessons.data ?? []).map((l) => {
     const row = l as Omit<LessonRow, "done">;
-    return { ...row, vocab: Array.isArray(row.vocab) ? row.vocab : [], done: done.has(row.id) };
+    return { ...row, vocab: safeVocab(row.vocab), exercises: safeExercises(row.exercises), done: done.has(row.id) };
   });
 }
 

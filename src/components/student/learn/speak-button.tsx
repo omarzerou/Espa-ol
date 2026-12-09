@@ -1,23 +1,11 @@
 "use client";
-import { useSyncExternalStore } from "react";
-
-const noop = () => () => {};
+import { speakSpanish, useSpeechSupported } from "@/lib/practice/speech";
 
 /** Reads a Spanish word aloud with the browser's voice. Hidden where speech is unavailable. */
 export function SpeakButton({ text, label, className = "" }: { text: string; label: string; className?: string }) {
-  const supported = useSyncExternalStore(noop, () => "speechSynthesis" in window, () => false);
+  const supported = useSpeechSupported();
   if (!supported) return null;
-
-  const speak = () => {
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "es-ES";
-    utterance.rate = 0.85;
-    const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith("es"));
-    if (voice) utterance.voice = voice;
-    synth.speak(utterance);
-  };
+  const speak = () => speakSpanish(text);
 
   return (
     <button

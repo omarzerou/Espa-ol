@@ -3,7 +3,7 @@ import type { PluralForms } from "@/i18n/plural";
 
 // Texts of the student panel (lessons and live classes).
 const AR = {
-  nav: { home: "الرئيسية", lessons: "الدروس", live: "المباشر" },
+  nav: { home: "الرئيسية", lessons: "الدروس", review: "مراجعة", live: "المباشر" },
   home: {
     progress: "تقدّمكِ",
     of: "من",
@@ -59,7 +59,7 @@ const AR = {
     progressOf: "أكملتِ {done} من أصل {total}",
     levels: "المستويات",
     review: "مراجعة",
-    tabs: { video: "الفيديو", reading: "القراءة", vocab: "المفردات", notes: "ملاحظاتي" },
+    tabs: { video: "الفيديو", reading: "القراءة", vocab: "المفردات", practice: "تدرّبي", notes: "ملاحظاتي" },
     openPdf: "فتح ملف PDF",
     vocabEmpty: "ستضيف الأستاذة مفردات هذا الدرس قريباً.",
     notesHint: "ملاحظاتكِ خاصة، لا يراها أحد غيركِ.",
@@ -103,7 +103,7 @@ const AR = {
 export type StudentCopy = typeof AR;
 
 const ES: StudentCopy = {
-  nav: { home: "Inicio", lessons: "Lecciones", live: "Directos" },
+  nav: { home: "Inicio", lessons: "Lecciones", review: "Repasar", live: "Directos" },
   home: {
     progress: "Tu progreso",
     of: "de",
@@ -159,7 +159,7 @@ const ES: StudentCopy = {
     progressOf: "{done} de {total} lecciones",
     levels: "Niveles",
     review: "repaso",
-    tabs: { video: "Vídeo", reading: "Leer", vocab: "Vocabulario", notes: "Mis notas" },
+    tabs: { video: "Vídeo", reading: "Leer", vocab: "Vocabulario", practice: "Practicar", notes: "Mis notas" },
     openPdf: "Abrir el PDF",
     vocabEmpty: "Tu profesora añadirá pronto el vocabulario de esta lección.",
     notesHint: "Tus notas son privadas: solo las ves tú.",
