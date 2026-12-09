@@ -32,6 +32,7 @@ const PATHS = {
   chat: "M4 5h16v11H9l-5 4V5Z",
   speaker: "M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13",
   chevronDown: "M6 9l6 6 6-6",
+  gamepad: "M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.6 1.1L15 15H9l-1.7 2.1a2.6 2.6 0 0 1-4.6-1.1l-.6-3A5 5 0 0 1 7 7Zm1 3v3m-1.5-1.5h3M15.5 11h.01M17.5 13h.01",
 } as const;
 
 export type IconName = keyof typeof PATHS;

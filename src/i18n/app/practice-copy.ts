@@ -49,6 +49,12 @@ const AR = {
     empty: "أكملي أول درس فيه كلمات لتبدئي التحديات اليومية.",
     back: "العودة إلى الرئيسية",
   },
+  hub: {
+    title: "ألعاب",
+    intro: "العبي بكلمات دروسكِ. كل إجابة صحيحة تمنحكِ نقاطاً.",
+    byLesson: "حسب الدرس",
+    empty: "ستظهر الألعاب هنا عندما تضيف الأستاذة كلمات إلى دروسكِ.",
+  },
   review: {
     title: "مراجعة",
     nav: "مراجعة",
@@ -114,6 +120,12 @@ const ES: PracticeCopy = {
     replay: "Jugar otra vez",
     empty: "Termina una lección con vocabulario para empezar los retos diarios.",
     back: "Volver al inicio",
+  },
+  hub: {
+    title: "Juegos",
+    intro: "Juega con las palabras de tus lecciones. Cada acierto te da puntos.",
+    byLesson: "Por lección",
+    empty: "Los juegos aparecerán aquí cuando tu profesora añada palabras a tus lecciones.",
   },
   review: {
     title: "Repasar",

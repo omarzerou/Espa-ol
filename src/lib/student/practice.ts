@@ -40,6 +40,13 @@ export async function getPracticeLesson(lessonId: string, studentLevel: LevelCod
   return reviewableLevels(studentLevel).includes(lesson.level) ? lesson : null;
 }
 
+/** Every lesson she may open, with its practice material, in course order. */
+export async function listPracticeLessons(level: LevelCode): Promise<PracticeLesson[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("lessons").select(LESSON_COLUMNS).in("level", reviewableLevels(level)).order("level").order("sort");
+  return (data ?? []).map(toPracticeLesson);
+}
+
 export interface PracticePool {
   vocab: VocabItem[];
   exercises: Exercise[];

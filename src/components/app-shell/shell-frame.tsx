@@ -25,10 +25,12 @@ const ShellContext = createContext<ShellState>({ collapsed: false, toggle: () =>
 interface ShellFrameProps {
   initialCollapsed: boolean;
   hoverExpand?: boolean;
+  /** Soft rose gradient behind the panels, so frosted glass has something to blur. */
+  backdrop?: boolean;
   children: ReactNode;
 }
 
-export function ShellFrame({ initialCollapsed, hoverExpand = false, children }: ShellFrameProps) {
+export function ShellFrame({ initialCollapsed, hoverExpand = false, backdrop = false, children }: ShellFrameProps) {
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [peek, setPeek] = useState(false);
   const toggle = useCallback(() => {
@@ -51,7 +53,7 @@ export function ShellFrame({ initialCollapsed, hoverExpand = false, children }: 
 
   return (
     <ShellContext.Provider value={{ collapsed, toggle, hoverExpand, peek, setPeek }}>
-      <div data-collapsed={collapsed && !peek} className="group/shell flex min-h-dvh flex-1 bg-canvas text-ink md:bg-shell">
+      <div data-collapsed={collapsed && !peek} className={`group/shell flex min-h-dvh flex-1 bg-canvas text-ink ${backdrop ? "md:bg-[radial-gradient(60%_50%_at_0%_0%,#ffd6e3_0%,transparent_70%),radial-gradient(50%_60%_at_100%_100%,#ffe6d6_0%,transparent_70%),radial-gradient(40%_40%_at_100%_0%,#fbe0ff_0%,transparent_70%),#fbf1f4] md:bg-fixed" : "md:bg-shell"}`}>
         {children}
       </div>
     </ShellContext.Provider>

@@ -34,6 +34,8 @@ interface AppShellProps {
   planHref?: string;
   /** Student area: the sidebar starts folded and opens on hover; mobile gets a floating dock. */
   playful?: boolean;
+  /** Student area: label of the "My account" link at the foot of the sidebar. */
+  accountLabel?: string;
   children: ReactNode;
 }
 
@@ -53,15 +55,20 @@ function Logo({ size }: { size: number }) {
 // on desktop a foldable sidebar (brand, grouped links, the user card that opens the account
 // menu) on a blush frame, and the page in a rounded panel with a header and breadcrumb.
 // On mobile: a top bar with the avatar menu and a tab bar at the bottom.
-export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountHref, planHref, playful = false, children }: AppShellProps) {
+export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountHref, planHref, playful = false, accountLabel, children }: AppShellProps) {
   const copy = ACCOUNT_COPY[lang].menu;
   const saved = (await cookies()).get(SIDEBAR_COOKIE)?.value;
-  const collapsed = saved === "1" || (playful && saved !== "0");
+  const collapsed = saved === "1";
+  // Students are already inside: no "visit the site" link for them.
   const links: AccountMenuLink[] = [
     { href: accountHref, label: copy.account },
     ...(planHref ? [{ href: planHref, label: copy.plan }] : []),
-    { href: `/${lang}`, label: copy.site },
+    ...(playful ? [] : [{ href: `/${lang}`, label: copy.site }]),
   ];
+  // Student area: the sidebar is a separate frosted-glass panel over a soft rose backdrop.
+  const glass = playful
+    ? "md:m-2 md:h-[calc(100dvh-1rem)] md:rounded-[26px] md:bg-white/50 md:shadow-[0_1px_0_rgb(255_255_255/0.9)_inset,0_20px_50px_-24px_rgb(94_22_49/0.35)] md:ring-1 md:ring-white/80 md:backdrop-blur-2xl md:backdrop-saturate-150"
+    : "";
   const signOutForm = (
     <form action={signOut}>
       <input type="hidden" name="lang" value={lang} />
@@ -73,8 +80,8 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
   );
 
   return (
-    <ShellFrame initialCollapsed={collapsed} hoverExpand={playful}>
-      <SidebarPanel className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-3 py-3 transition-[width] duration-200 ease-out group-data-[collapsed=true]/shell:w-[4.5rem] md:flex motion-reduce:transition-none">
+    <ShellFrame initialCollapsed={collapsed} hoverExpand={playful} backdrop={playful}>
+      <SidebarPanel className={`sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-3 py-3 transition-[width] duration-200 ease-out group-data-[collapsed=true]/shell:w-[4.5rem] md:flex motion-reduce:transition-none ${glass}`}>
         <Link href={homeHref} className="flex items-center gap-2.5 rounded-xl p-1.5 hover:bg-white/60 group-data-[collapsed=true]/shell:justify-center" title={SITE_CONFIG.brandName[lang]}>
           <Logo size={34} />
           <span className={`min-w-0 ${FOLD_HIDE}`}>
@@ -87,11 +94,18 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
           <SidebarLinks items={nav} label={area} />
         </nav>
 
+        {accountLabel ? (
+          <div className="mb-1 border-t border-rose-950/[0.06] pt-2">
+            <SidebarLinks items={[{ href: accountHref, label: accountLabel, icon: "user" }]} label={accountLabel} />
+          </div>
+        ) : null}
         <div className={`mb-2 space-y-0.5 ${FOLD_HIDE}`}>
-          <Link href={`/${lang}`} className="flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-rose-950/60 hover:bg-white/70 hover:text-rose-800">
-            <Icon name="external" className="h-4 w-4 rtl:-scale-x-100" />
-            {copy.site}
-          </Link>
+          {playful ? null : (
+            <Link href={`/${lang}`} className="flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] text-rose-950/60 hover:bg-white/70 hover:text-rose-800">
+              <Icon name="external" className="h-4 w-4 rtl:-scale-x-100" />
+              {copy.site}
+            </Link>
+          )}
           <div className="[&>a]:flex [&>a]:w-full [&>a]:gap-2.5 [&>a]:px-2.5 [&>a]:text-rose-950/60 [&>a:hover]:bg-white/70">
             <LangSwitch lang={lang} withIcon />
           </div>
@@ -119,8 +133,8 @@ export async function AppShell({ lang, area, nav, tabs, user, homeHref, accountH
       </SidebarPanel>
 
       <div className="flex min-w-0 flex-1 flex-col md:py-2 md:pe-2">
-        <div className="flex flex-1 flex-col md:rounded-[22px] md:bg-canvas md:shadow-[0_1px_3px_rgb(94_22_49/0.06)] md:ring-1 md:ring-rose-100/80">
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-rose-100 bg-white/90 px-4 backdrop-blur md:rounded-t-[22px] md:bg-canvas/90 md:px-6">
+        <div className={`flex flex-1 flex-col md:rounded-[22px] md:shadow-[0_1px_3px_rgb(94_22_49/0.06)] md:ring-1 ${playful ? "md:bg-canvas/80 md:ring-white/80 md:backdrop-blur-xl" : "md:bg-canvas md:ring-rose-100/80"}`}>
+          <header className={`sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-rose-100 bg-white/90 px-4 backdrop-blur md:rounded-t-[22px] md:px-6 ${playful ? "md:bg-white/40 md:backdrop-blur-xl" : "md:bg-canvas/90"}`}>
             <Link href={homeHref} className="flex min-w-0 items-center gap-2 md:hidden">
               <Logo size={30} />
               <span className="truncate text-[15px] font-semibold text-rose-900">{SITE_CONFIG.brandName[lang]}</span>
