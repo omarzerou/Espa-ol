@@ -23,7 +23,7 @@
   display: none;
   flex-direction: column;
   gap: 6px;
-  transition: width 0.55s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.45s;
+  transition: width 0.55s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.45s, background 0.3s;
 }
 @media (min-width: 768px) {
   .rail { display: flex; }
@@ -31,6 +31,7 @@
 .rail:hover,
 .rail:focus-within {
   width: 232px;
+  background: rgb(255 255 255 / 0.93);
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 30px 60px -22px rgb(120 40 80 / 0.38);
 }
 .scroll {

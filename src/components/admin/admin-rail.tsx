@@ -135,7 +135,7 @@ function RailLinks({ lang, nav, user, accountHref, labels, onNavigate }: AdminRa
         </span>
         <span className={`${s.label} flex min-w-0 flex-col leading-tight`}>
           <span className="truncate text-[13px] font-semibold text-ink">{user.name}</span>
-          <span className="truncate text-[11.5px] text-muted" dir="ltr">{user.email}</span>
+          {user.name !== user.email ? <span className="truncate text-[11.5px] text-muted" dir="ltr">{user.email}</span> : null}
         </span>
       </Link>
     </>

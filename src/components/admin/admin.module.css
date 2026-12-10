@@ -11,9 +11,9 @@
   color: #1d1d1f;
 }
 /* Page area: clear of the 64px rail (20px from the edge), as in the design. */
+/* Fills the window like the design (no side gap on wide screens). */
 .main {
   position: relative;
-  max-width: 1440px;
   padding: 20px 16px 64px;
 }
 @media (min-width: 768px) {

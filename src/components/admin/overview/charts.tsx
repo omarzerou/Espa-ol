@@ -61,7 +61,7 @@ export function RevenueTile({ lang, months, currency, mixedCurrency, range }: Re
               <div key={m.month} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
                 {/* Small screens: only the current month's amount fits; the others show on hover. */}
                 <span className={`whitespace-nowrap text-[10px] font-semibold ${current ? "text-[#C72E63]" : `hidden text-[#8E8E93] ${wide ? "lg:block" : "sm:block"}`}`}>
-                  {m.total > 0 ? formatMoney(m.total, currency, lang, true) : "–"}
+                  {m.total > 0 ? formatMoney(m.total, currency, lang, true) : max > 0 ? "–" : " "}
                 </span>
                 <div className="flex w-full max-w-[34px] items-end" style={{ height: BAR_MAX_PX }}>
                   <div
