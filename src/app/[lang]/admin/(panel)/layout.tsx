@@ -2,9 +2,11 @@ import { Suspense, type ReactNode } from "react";
 import { signedPhotoUrl } from "@/lib/account/photo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AppShell } from "@/components/app-shell/app-shell";
-import type { NavItem } from "@/components/app-shell/nav-links";
+import { AdminRail, type AdminNavItem } from "@/components/admin/admin-rail";
+import { AdminBackdrop } from "@/components/admin/ui";
+import { SITE_CONFIG } from "@/config/site";
 import { isLocale, type Locale } from "@/i18n/config";
+import { ACCOUNT_COPY } from "@/i18n/app/account-copy";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import { CONTENT_COPY } from "@/i18n/app/content-copy";
 import { requireSuperadmin } from "@/lib/auth/dal";
@@ -20,40 +22,47 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-canvas" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[#fbf1f5]" />}>
       <AdminShell lang={lang}>{children}</AdminShell>
     </Suspense>
   );
 }
 
+// Admin V1 layout: its own floating glass rail (not the shared AppShell) over the backdrop.
 async function AdminShell({ lang, children }: { lang: Locale; children: ReactNode }) {
   const ctx = await requireSuperadmin(lang);
-  const copy = ADMIN_COPY[lang].nav;
+  const admin = ADMIN_COPY[lang];
+  const copy = admin.nav;
+  const menu = ACCOUNT_COPY[lang].menu;
   const root = `/${lang}/admin`;
-  const groups = lang === "ar"
-    ? { school: "المدرسة", content: "المحتوى", system: "النظام" }
-    : { school: "Escuela", content: "Contenido", system: "Sistema" };
-  const nav: NavItem[] = [
-    { href: root, label: copy.overview, icon: "home", exact: true, group: groups.school },
-    { href: `${root}/users`, label: copy.users, icon: "users", group: groups.school },
-    { href: `${root}/teachers`, label: copy.teachers, icon: "teacher", group: groups.school },
-    { href: `${root}/payments`, label: copy.payments, icon: "payments", group: groups.school },
-    { href: `${root}/live`, label: copy.live, icon: "live", group: groups.school },
-    { href: `${root}/content`, label: CONTENT_COPY[lang].nav, icon: "layers", group: groups.content },
-    { href: `${root}/site`, label: CONTENT_COPY[lang].site, icon: "globe", group: groups.content },
-    { href: `${root}/security`, label: copy.security, icon: "shield", group: groups.system },
-    { href: `${root}/settings`, label: copy.settings, icon: "settings", group: groups.system },
+  const nav: AdminNavItem[] = [
+    { href: root, label: copy.overview, icon: "grid", exact: true },
+    { href: `${root}/users`, label: copy.users, icon: "users" },
+    { href: `${root}/teachers`, label: copy.teachers, icon: "teacher" },
+    { href: `${root}/payments`, label: copy.payments, icon: "payments" },
+    { href: `${root}/live`, label: copy.live, icon: "video" },
+    { href: `${root}/content`, label: CONTENT_COPY[lang].nav, icon: "layers" },
+    { href: `${root}/site`, label: CONTENT_COPY[lang].site, icon: "globe" },
+    { href: `${root}/security`, label: copy.security, icon: "shield" },
+    { href: `${root}/settings`, label: copy.settings, icon: "settings" },
   ];
-  return (
-    <AppShell
+  const rail = (
+    <AdminRail
       lang={lang}
-      area={ADMIN_COPY[lang].area}
       nav={nav}
       user={{ name: ctx.profile.full_name || ctx.email, email: ctx.email, photo: await signedPhotoUrl(ctx.profile.photo_path) }}
       homeHref={root}
       accountHref={`${root}/account`}
-    >
-      <div className="mx-auto w-full max-w-5xl">{children}</div>
-    </AppShell>
+      labels={{
+        brand: SITE_CONFIG.brandName[lang],
+        area: admin.area,
+        account: menu.account,
+        site: menu.site,
+        signOut: menu.signOut,
+        menuOpen: admin.dash.menuOpen,
+        menuClose: admin.dash.menuClose,
+      }}
+    />
   );
+  return <AdminBackdrop rail={rail}>{children}</AdminBackdrop>;
 }

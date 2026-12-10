@@ -1,0 +1,148 @@
+/* Glass look of the superadmin panel (Admin V1 design). Admin-only: nothing here leaks
+   into the student or teacher areas. */
+
+/* Soft pink / lilac / peach backdrop: the whole admin page sits on it. */
+.backdrop {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: linear-gradient(160deg, #fbf1f5 0%, #f4eef8 50%, #fff3ea 100%);
+  overflow-x: clip;
+  color: #1d1d1f;
+}
+/* Page area: clear of the 64px rail (20px from the edge), as in the design. */
+/* Fills the window like the design (no side gap on wide screens). */
+.main {
+  position: relative;
+  padding: 20px 16px 64px;
+}
+@media (min-width: 768px) {
+  .main {
+    padding-block: 48px 64px;
+    padding-inline: 124px 56px;
+    transition: padding-inline-start 0.55s cubic-bezier(0.34, 1.2, 0.5, 1);
+  }
+  /* When the rail opens (232px wide + 20px gap), the page moves aside instead of being covered.
+     Same 120ms delay as the rail so a quick pass of the mouse does not shift the page. */
+  .backdrop:has(:global(.admin-rail):hover) .main,
+  .backdrop:has(:global(.admin-rail):focus-within) .main {
+    padding-inline-start: 292px;
+    transition-delay: 0.12s;
+  }
+}
+.blob {
+  position: fixed;
+  z-index: -1;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.blobPink {
+  inset-inline-start: -140px;
+  top: 160px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, #f7a6c2 0%, rgb(255 255 255 / 0) 70%);
+  opacity: 0.55;
+}
+.blobLilac {
+  inset-inline-end: -120px;
+  top: -100px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #c9b6f2 0%, rgb(255 255 255 / 0) 70%);
+  opacity: 0.5;
+}
+.blobPeach {
+  inset-inline-end: 200px;
+  bottom: -160px;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, #ffc9a8 0%, rgb(255 255 255 / 0) 70%);
+  opacity: 0.6;
+}
+
+/* White cards of the older admin pages (CARD, lists) take the glass look too. */
+.backdrop :global(.rounded-3xl.bg-white) {
+  background: rgb(255 255 255 / 0.6);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-radius: 26px;
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 14px 34px -18px rgb(120 40 80 / 0.25);
+  --tw-ring-color: rgb(255 255 255 / 0.8);
+}
+
+.tile {
+  background: rgb(255 255 255 / 0.55);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 26px;
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 14px 34px -18px rgb(120 40 80 / 0.25);
+  animation: up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+  min-width: 0;
+}
+.tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 22px 40px -18px rgb(120 40 80 / 0.25);
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgb(20 20 40 / 0.07);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -20px rgb(120 40 80 / 0.25);
+}
+
+.fadeUp {
+  animation: up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.bar {
+  transform-origin: bottom;
+  animation: grow 0.7s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.seg {
+  animation: fill 0.9s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.go .arrow {
+  display: inline-block;
+  transition: transform 0.3s;
+}
+.go:hover .arrow {
+  transform: translateX(5px);
+}
+:global([dir="rtl"]) .go:hover .arrow {
+  transform: translateX(-5px);
+}
+.btn {
+  transition: transform 0.2s;
+}
+.btn:hover {
+  transform: scale(1.05);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+
+@keyframes up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+@keyframes fill {
+  from { width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .fadeUp, .bar, .seg, .btn, .go .arrow, .main {
+    animation: none;
+    transition: none;
+  }
+  .tile:hover, .btn:hover {
+    transform: none;
+  }
+}
