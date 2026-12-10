@@ -17,7 +17,7 @@ export default async function NewAccountPage({ params, searchParams }: PageProps
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const copy = ADMIN_COPY[lang];
-  const { status } = await searchParams;
+  const { status, role } = await searchParams;
   const teachers = (await listPeople(lang)).filter((p) => p.role === "teacher");
   const errorText = status === "exists" ? copy.users.emailExists : status === "error" ? copy.common.error : null;
 
@@ -48,7 +48,7 @@ export default async function NewAccountPage({ params, searchParams }: PageProps
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="text-[13px] text-muted">
             {copy.common.role}
-            <select name="role" defaultValue="student" className={`${SELECT} mt-1.5`}>
+            <select name="role" defaultValue={role === "teacher" ? "teacher" : "student"} className={`${SELECT} mt-1.5`}>
               <option value="student">{copy.common.roles.student}</option>
               <option value="teacher">{copy.common.roles.teacher}</option>
             </select>
