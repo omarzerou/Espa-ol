@@ -31,7 +31,8 @@
 .rail:hover,
 .rail:focus-within {
   width: 232px;
-  background: rgb(255 255 255 / 0.93);
+  background: rgb(255 255 255 / 0.96);
+  transition-delay: 0.12s;
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 30px 60px -22px rgb(120 40 80 / 0.38);
 }
 .scroll {
@@ -87,7 +88,7 @@
 }
 :global([dir="rtl"]) .label { transform: translateX(14px); }
 .rail:hover .label,
-.rail:focus-within .label { opacity: 1; transform: none; filter: none; }
+.rail:focus-within .label { opacity: 1; transform: none; filter: none; transition-delay: 0.12s; }
 
 .divider { height: 1px; flex: 0 0 auto; margin: 4px 6px; background: rgb(20 20 40 / 0.07); }
 

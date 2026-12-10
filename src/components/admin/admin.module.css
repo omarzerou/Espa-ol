@@ -20,6 +20,14 @@
   .main {
     padding-block: 48px 64px;
     padding-inline: 124px 56px;
+    transition: padding-inline-start 0.55s cubic-bezier(0.34, 1.2, 0.5, 1);
+  }
+  /* When the rail opens (232px wide + 20px gap), the page moves aside instead of being covered.
+     Same 120ms delay as the rail so a quick pass of the mouse does not shift the page. */
+  .backdrop:has(:global(.admin-rail):hover) .main,
+  .backdrop:has(:global(.admin-rail):focus-within) .main {
+    padding-inline-start: 292px;
+    transition-delay: 0.12s;
   }
 }
 .blob {
@@ -130,7 +138,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile, .fadeUp, .bar, .seg, .btn, .go .arrow {
+  .tile, .fadeUp, .bar, .seg, .btn, .go .arrow, .main {
     animation: none;
     transition: none;
   }

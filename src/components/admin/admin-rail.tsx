@@ -163,7 +163,7 @@ export function AdminRail(props: AdminRailProps) {
 
   return (
     <>
-      <aside className={`${s.rail} ${s.glass}`}>
+      <aside className={`admin-rail ${s.rail} ${s.glass}`}>
         <Brand labels={labels} href={homeHref} />
         <div className={s.scroll}>
           <RailLinks {...props} />
