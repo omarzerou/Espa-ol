@@ -1,0 +1,144 @@
+/* Student home, "V2 simple": soft gradient backdrop, frosted tiles, the winding lesson road.
+   Every animation stops for prefers-reduced-motion. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(160deg, #fbf1f5 0%, #f4eef8 50%, #fff3ea 100%);
+}
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.tile {
+  border-radius: 26px;
+  background: rgb(255 255 255 / 0.55);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 14px 34px -18px rgb(120 40 80 / 0.25);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 22px 40px -18px rgb(120 40 80 / 0.25);
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgb(20 20 40 / 0.07);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -20px rgb(120 40 80 / 0.25);
+}
+
+.enter {
+  animation: up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.btn {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn:hover { transform: scale(1.05); }
+.btn:active { transform: scale(0.96); }
+
+.go .arrow {
+  display: inline-block;
+  transition: transform 0.3s;
+}
+.go:hover .arrow { transform: translateX(5px); }
+:global([dir="rtl"]) .go .arrow { transform: scaleX(-1); }
+:global([dir="rtl"]) .go:hover .arrow { transform: scaleX(-1) translateX(5px); }
+
+.thumb {
+  background: radial-gradient(120% 90% at 30% 30%, #8a1f4c 0%, #2a0a18 60%, #140910 100%);
+}
+
+.pulse { animation: ring 3s ease-in-out infinite; }
+.seg { animation: fill 0.9s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* The road. */
+.node {
+  transition: transform 0.25s cubic-bezier(0.34, 1.6, 0.5, 1), box-shadow 0.2s;
+}
+.node:hover { transform: translateY(-3px) scale(1.06); }
+.node:active { transform: translateY(4px); }
+.node:focus-visible { outline: 3px solid #d93a6f; outline-offset: 4px; }
+
+.shineSpot {
+  position: absolute;
+  inset-inline-start: 14%;
+  top: 10%;
+  width: 34%;
+  height: 18%;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.45);
+  transform: rotate(-20deg);
+}
+
+.flowLine {
+  stroke-dasharray: 6 7;
+  animation: dash 1s linear infinite;
+}
+.bob { animation: bob 1.6s ease-in-out infinite; }
+.shine { animation: shine 2.8s ease-in-out infinite; }
+.drift { animation: drift 5s ease-in-out infinite; }
+.twinkle { position: absolute; animation: twinkle 3s ease-in-out infinite; }
+.peek { animation: peek 3.5s ease-in-out infinite; }
+:global([dir="rtl"]) .peek { animation-name: peekRtl; }
+.blink { animation: blink 5s infinite; }
+.liveDot { animation: wave 2s ease-in-out infinite; }
+
+@keyframes up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ring {
+  0%, 100% { box-shadow: 0 0 0 7px rgb(217 58 111 / 0.18); }
+  50% { box-shadow: 0 0 0 14px rgb(255 255 255 / 0); }
+}
+@keyframes fill { from { width: 0; } }
+@keyframes dash { to { stroke-dashoffset: -13; } }
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes shine {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.12); }
+}
+@keyframes drift {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.7) rotate(0); }
+  50% { opacity: 1; transform: scale(1.1) rotate(20deg); }
+}
+@keyframes peek {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-8px); }
+}
+@keyframes peekRtl {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
+}
+@keyframes blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes wave {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .enter, .btn, .go .arrow, .pulse, .seg, .node, .flowLine, .bob, .shine, .drift, .twinkle, .peek, .blink, .liveDot {
+    animation: none;
+    transition: none;
+  }
+}

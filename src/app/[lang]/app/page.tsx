@@ -1,39 +1,21 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChallengeCard, ReviewCard } from "@/components/practice/home-cards";
-import { challengeDoneToday, countDueReview, practiceLessonIds } from "@/lib/student/practice";
-import { getWordAudio } from "@/lib/content/media";
-import { SpeechProvider } from "@/lib/practice/speech";
 import { AccessScreen, expiryWarning } from "@/components/student/access-screen";
 import { JoinButton } from "@/components/student/join-button";
 import { Countdown } from "@/components/student/learn/countdown";
-import {
-  AchievementsCard,
-  ContinueCard,
-  LevelPath,
-  ProgressRing,
-  rise,
-  StatTile,
-  StreakTile,
-  TILE,
-  WordCard,
-} from "@/components/student/learn/dashboard-cards";
-import { BorderBeam } from "@/components/student/learn/magic";
+import { ContinueCard, fill } from "@/components/student/learn/dashboard-cards";
+import { enter, HomeBackdrop, LessonRoad, ProgressPill, ResumeCard, V2_TILE } from "@/components/student/learn/home-v2";
 import magicStyles from "@/components/student/learn/magic.module.css";
-import { Avatar } from "@/components/account/avatar";
 import { Icon } from "@/components/app-shell/icons";
-import { signedPhotoUrl } from "@/lib/account/photo";
 import styles from "@/components/student/learn/learn.module.css";
 import { LocalTime } from "@/components/ui/local-time";
 import { WhatsappButton } from "@/components/whatsapp-button";
-import { wordOfTheDay } from "@/config/words";
 import { isLocale, type Locale } from "@/i18n/config";
 import { ACCESS_COPY } from "@/i18n/app/access-copy";
 import { STUDENT_COPY } from "@/i18n/app/student-copy";
 import { getWhatsappNumber } from "@/lib/settings";
-import { getEngagement, schoolDay } from "@/lib/student/engagement";
-import { listLessons, listUpcomingLive, nextLesson, requireStudent } from "@/lib/student/queries";
+import { listLessons, listUpcomingLive, nextLesson, requireStudent, type LiveClassForStudent } from "@/lib/student/queries";
 
 // Per-user data read on every request: navigations here may wait for the server.
 export const instant = false;
@@ -61,18 +43,12 @@ function DashboardSkeleton() {
 }
 
 async function loadDashboard(userId: string, level: Parameters<typeof listLessons>[1], pro: boolean) {
-  const now = new Date();
-  const today = schoolDay(now);
-  const [lessons, live, engagement, challengeScore, dueReview] = await Promise.all([
+  const [lessons, live] = await Promise.all([
     listLessons(userId, level),
     pro ? listUpcomingLive() : Promise.resolve([]),
-    getEngagement(userId, now),
-    challengeDoneToday(userId, today),
-    countDueReview(userId, today),
   ]);
-  const audio = await practiceLessonIds(level).then(getWordAudio);
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "numeric", hourCycle: "h23" }).format(now));
-  return { lessons, live, engagement, hour, word: wordOfTheDay(today), challengeScore, dueReview, audio };
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  return { lessons, live, hour };
 }
 
 async function StudentHome({ lang }: { lang: Locale }) {
@@ -85,50 +61,34 @@ async function StudentHome({ lang }: { lang: Locale }) {
   const copy = STUDENT_COPY[lang];
   const accessCopy = ACCESS_COPY[lang];
   const isPro = access.plan === "pro";
-  const { lessons, live, engagement, hour, word, challengeScore, dueReview, audio } = await loadDashboard(ctx.userId, ctx.profile.level, isPro);
+  const { lessons, live, hour } = await loadDashboard(ctx.userId, ctx.profile.level, isPro);
   const next = nextLesson(lessons);
   const greeting = hour < 6 ? copy.home.greetEvening : hour < 12 ? copy.home.greetMorning : hour < 20 ? copy.home.greetAfternoon : copy.home.greetEvening;
   const firstName = ctx.profile.full_name.split(" ")[0];
   const liveClass = live[0];
 
   const done = lessons.filter((l) => l.done).length;
-  const photo = await signedPhotoUrl(ctx.profile.photo_path);
-  const name = ctx.profile.full_name || ctx.email;
-  const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 pb-6 pt-2">
-      <section {...rise(0)} className={`${rise(0).className} ${TILE} relative md:p-8`}>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          <div className="flex min-w-0 flex-1 items-center gap-4">
-            <Avatar name={name} photo={photo} size={64} ring />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${isPro ? "bg-gradient-to-r from-rose-600 to-orange-400 text-white" : "bg-rose-50 text-rose-700 ring-1 ring-rose-100"}`}>
-                  {isPro ? <span aria-hidden="true">⭐</span> : null}
-                  {accessCopy.planNames[access.plan]}
-                </span>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-muted ring-1 ring-rose-100">
-                  {copy.home.levelLabel} <span dir="ltr">{ctx.profile.level}</span>
-                </span>
-              </div>
-              <h1 className={`${styles.display} mt-2 text-[26px] md:text-[34px]`}>
-                {greeting}{firstName ? `${lang === "ar" ? "، " : ", "}${firstName}` : ""}
-              </h1>
-              <p className="mt-1 text-[14.5px] text-muted">{copy.home.greetSub}</p>
-            </div>
+    <div className="mx-auto flex max-w-6xl flex-col gap-[22px] pb-6 pt-2 md:pt-6">
+      <HomeBackdrop />
+      <header {...enter(0)} className={`${enter(0).className} flex flex-wrap items-end justify-between gap-4`}>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex flex-wrap gap-2">
+            <span className={`inline-flex h-6 items-center rounded-full px-2.5 text-[12px] font-semibold ${isPro ? "bg-[#1d1d1f] text-white" : "bg-white/80 text-[#1d1d1f] ring-1 ring-black/[0.06]"}`}>
+              {accessCopy.planNames[access.plan]}
+            </span>
+            <span className="inline-flex h-6 items-center rounded-full bg-[rgba(217,58,111,.14)] px-2.5 text-[12px] font-medium text-[#C72E63]">
+              {copy.home.levelLabel}&nbsp;<span dir="ltr">{ctx.profile.level}</span>
+            </span>
           </div>
-          <div className="flex items-center gap-4 self-start rounded-3xl bg-[#f5f5f7] p-3 pe-5 sm:self-auto">
-            <ProgressRing value={done} max={lessons.length} size={92} stroke={9} label={`${copy.home.progress}: ${done}/${lessons.length}`}>
-              <span className="text-[20px] font-semibold tracking-tight text-rose-950 tabular-nums" dir="ltr">{pct}%</span>
-            </ProgressRing>
-            <div>
-              <p className="text-[13px] font-medium text-rose-950">{copy.home.progress}</p>
-              <p className="text-[12.5px] text-muted"><span dir="ltr" className="tabular-nums">{done}/{lessons.length}</span> {copy.home.lessonsDone}</p>
-            </div>
-          </div>
+          <h1 className={`${styles.display} text-[32px] !leading-[1.08] !text-[#1d1d1f] md:text-[52px] md:!tracking-[-0.04em] md:[&:lang(ar)]:!tracking-normal`}>
+            {greeting}{firstName ? `${lang === "ar" ? "، " : ", "}${firstName}` : ""}
+          </h1>
+          <p className="text-[15px] text-[#6e6e73] md:text-[16px]">{copy.home.greetSub}</p>
         </div>
-      </section>
+        <ProgressPill done={done} total={lessons.length} title={copy.home.progress} text={copy.home.lessonsDone} />
+      </header>
 
       {access.expiringSoon ? (
         <div className="flex flex-col gap-3 rounded-[24px] bg-peach px-5 py-4 text-[14.5px] text-peach-ink sm:flex-row sm:items-center sm:justify-between" role="status">
@@ -143,83 +103,44 @@ async function StudentHome({ lang }: { lang: Locale }) {
         </div>
       ) : null}
 
-      <div {...rise(1)}><ContinueCard lang={lang} copy={copy.home} lessons={lessons} next={next} /></div>
-
-      <div {...rise(2)} className={`${rise(2).className} grid grid-cols-2 gap-4 lg:grid-cols-4`}>
-        <StreakTile lang={lang} copy={copy.home} engagement={engagement} />
-        <StatTile icon="bolt" value={engagement.totalXp} label={copy.home.xp} />
-        <StatTile icon="book" value={done} label={copy.home.lessonsDone} />
+      <div {...enter(0.04)}>
+        {next ? <ResumeCard lang={lang} copy={copy.home} lessons={lessons} next={next} /> : <ContinueCard lang={lang} copy={copy.home} lessons={lessons} next={next} />}
       </div>
 
-      <div {...rise(3)} className={`${rise(3).className} grid gap-4 sm:grid-cols-2`}>
-        <ChallengeCard lang={lang} score={challengeScore} />
-        <ReviewCard lang={lang} due={dueReview} />
-      </div>
-
-      <div {...rise(4)} className={`${rise(4).className} grid gap-4 lg:grid-cols-[1.1fr_1fr]`}>
-        <section className={TILE}>
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-rose-950">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+        <section {...enter(0.1)} className={`${enter(0.1).className} ${V2_TILE} relative min-w-0 flex-1 overflow-hidden px-4 pb-10 pt-6 sm:px-5`}>
+          <div className="relative z-10 mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[#1d1d1f]">
               {copy.home.path} <span dir="ltr">{ctx.profile.level}</span>
             </h2>
-            <Link href={`/${lang}/app/lessons`} className="text-[13px] font-medium text-rose-700 hover:underline">{copy.home.seeAll}</Link>
+            <Link href={`/${lang}/app/lessons`} className="inline-flex h-[26px] items-center rounded-full bg-[rgba(217,58,111,.14)] px-2.5 text-[12px] font-semibold text-[#C72E63] hover:bg-[rgba(217,58,111,.22)]">
+              {fill(copy.home.pathCount, { done, total: lessons.length })}
+            </Link>
           </div>
           {lessons.length === 0 ? (
             <p className="mt-4 text-[14px] text-subtle">{copy.lessons.empty}</p>
           ) : (
-            <div className="mt-4">
-              <LevelPath
-                lang={lang}
-                lessons={lessons}
-                next={next}
-                labels={{ current: copy.lessons.current, done: copy.lessons.done, locked: copy.lessons.locked }}
-              />
-            </div>
+            <LessonRoad
+              lang={lang}
+              copy={copy.home}
+              level={ctx.profile.level}
+              lockedLabel={copy.lessons.locked}
+              doneLabel={copy.lessons.done}
+              currentLabel={copy.lessons.current}
+              lessons={lessons}
+              next={next}
+            />
           )}
         </section>
 
-        <div className="space-y-4">
+        <aside {...enter(0.28)} className={`${enter(0.28).className} flex flex-col gap-5 lg:sticky lg:top-6 lg:w-[360px] lg:shrink-0`}>
           {isPro ? (
-            <section className={`${TILE} relative overflow-hidden`}>
-              {liveClass ? <BorderBeam /> : null}
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-600"><Icon name="live" className="h-5 w-5" /></span>
-                <h2 className="flex-1 text-[15px] font-semibold text-rose-950">{copy.home.nextLive}</h2>
-                {liveClass ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-[11.5px] font-semibold text-rose-700">
-                    <span className="relative flex size-2">
-                      <span className={`${magicStyles.ping} absolute inline-flex size-full rounded-full bg-rose-400`} />
-                      <span className="relative inline-flex size-2 rounded-full bg-rose-600" />
-                    </span>
-                    {copy.home.liveBadge}
-                  </span>
-                ) : null}
-              </div>
-              {liveClass ? (
-                <div className="mt-4">
-                  <p className="text-[17px] font-semibold text-ink">{liveClass.title}</p>
-                  <p className="mt-0.5 text-[13.5px] text-muted">
-                    <LocalTime iso={liveClass.starts_at} lang={lang} /> · {liveClass.duration_min} {copy.live.minutes}
-                  </p>
-                  <p className="mt-3 inline-flex rounded-full bg-rose-50 px-3 py-1 text-[13px] font-semibold text-rose-700">
-                    <Countdown
-                      startsAt={liveClass.starts_at}
-                      labels={{ in: copy.home.liveIn, now: copy.home.liveNow, days: copy.home.days, hours: copy.home.hours, minutes: copy.home.minutes }}
-                    />
-                  </p>
-                  <div className="mt-4">
-                    <JoinButton startsAt={liveClass.starts_at} durationMin={liveClass.duration_min} url={liveClass.meet_url} label={copy.live.join} closedHint={copy.live.opensAt} noLinkLabel={copy.live.noLink} />
-                  </div>
-                </div>
-              ) : (
-                <p className="mt-3 text-[14px] text-subtle">{copy.home.noLive}</p>
-              )}
-            </section>
+            <LiveCardV2 lang={lang} copy={copy} liveClass={liveClass} />
           ) : (
-            <section className={`${TILE} relative overflow-hidden`}>
-              <span className="flex size-10 items-center justify-center rounded-2xl bg-white text-rose-600 ring-1 ring-rose-100"><Icon name="live" className="h-5 w-5" /></span>
-              <h2 className={`${styles.display} mt-3 text-[19px]`}>{copy.home.upsellTitle}</h2>
-              <p className="mt-2 text-[14px] text-muted">{copy.home.upsellText}</p>
+            <section className={`${V2_TILE} relative overflow-hidden p-[22px]`}>
+              <span className="flex size-10 items-center justify-center rounded-2xl bg-white text-[#C72E63] ring-1 ring-rose-100"><Icon name="live" className="h-5 w-5" /></span>
+              <h2 className="mt-3 text-[19px] font-bold tracking-[-0.02em] text-[#1d1d1f]">{copy.home.upsellTitle}</h2>
+              <p className="mt-2 text-[14px] text-[#6e6e73]">{copy.home.upsellText}</p>
               <WhatsappButton
                 label={copy.home.upsellCta}
                 message={copy.live.proWhatsapp}
@@ -229,10 +150,60 @@ async function StudentHome({ lang }: { lang: Locale }) {
               />
             </section>
           )}
-          <SpeechProvider audio={audio}><WordCard copy={copy.home} word={word} /></SpeechProvider>
-          <AchievementsCard copy={copy.home} names={copy.achievements} engagement={engagement} />
-        </div>
+        </aside>
       </div>
+
     </div>
+  );
+}
+
+function LiveCardV2({ lang, copy, liveClass }: { lang: Locale; copy: (typeof STUDENT_COPY)[Locale]; liveClass: LiveClassForStudent | undefined }) {
+  return (
+    <section className={`${V2_TILE} flex flex-col gap-3 p-[22px]`}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#1d1d1f]">
+          <Icon name="live" className="h-5 w-5 text-[#C72E63]" />
+          {liveClass ? copy.home.liveTitle : copy.home.nextLive}
+        </h2>
+        {liveClass ? (
+          <span className="inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FF3B30] px-2.5 text-[11px] font-bold tracking-[0.04em] text-white">
+            <span className={`size-1.5 rounded-full bg-white ${magicStyles.ping}`} />
+            <Countdown
+              startsAt={liveClass.starts_at}
+              labels={{ in: copy.home.liveIn, now: copy.home.liveNow, days: copy.home.days, hours: copy.home.hours, minutes: copy.home.minutes }}
+            />
+          </span>
+        ) : null}
+      </div>
+      {liveClass ? (
+        <>
+          <div className="flex items-center gap-3">
+            <div className="relative size-12 shrink-0">
+              <div className="flex size-12 items-center justify-center rounded-full bg-[linear-gradient(145deg,#F7A6C2,#C72E63)] text-white"><Icon name="teacher" className="h-6 w-6" /></div>
+              <span className="absolute bottom-0 end-0 size-3 rounded-full border-2 border-white bg-[#34C759]" />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col leading-tight">
+              <span className="truncate text-[20px] font-bold tracking-[-0.02em] text-[#1d1d1f]">{liveClass.title}</span>
+              <span className="text-[12px] text-[#6e6e73]"><LocalTime iso={liveClass.starts_at} lang={lang} /> · {liveClass.duration_min} {copy.live.minutes}</span>
+            </div>
+          </div>
+          <JoinButton
+            startsAt={liveClass.starts_at}
+            durationMin={liveClass.duration_min}
+            url={liveClass.meet_url}
+            label={copy.live.join}
+            closedHint={copy.live.opensAt}
+            noLinkLabel={copy.live.noLink}
+            className="flex h-11 items-center justify-center gap-2 rounded-full bg-[#1d1d1f] text-[14px] font-semibold text-white transition-transform hover:scale-[1.03] active:scale-[0.97] motion-reduce:transition-none"
+          />
+          <Link href={`/${lang}/app/live`} className="text-center text-[13px] font-medium text-[#C72E63] hover:underline">{copy.live.title}</Link>
+        </>
+      ) : (
+        <>
+          <p className="text-[14px] text-[#6e6e73]">{copy.home.noLive}</p>
+          <Link href={`/${lang}/app/live`} className="text-[13px] font-medium text-[#C72E63] hover:underline">{copy.live.title}</Link>
+        </>
+      )}
+    </section>
   );
 }

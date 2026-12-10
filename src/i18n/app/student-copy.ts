@@ -3,7 +3,7 @@ import type { PluralForms } from "@/i18n/plural";
 
 // Texts of the student panel (lessons and live classes).
 const AR = {
-  nav: { home: "الرئيسية", lessons: "الدروس", review: "مراجعة", live: "الحصص المباشرة", games: "ألعاب", account: "حسابي" },
+  nav: { home: "الرئيسية", lessons: "الدروس", review: "مراجعة", live: "الحصص المباشرة", games: "ألعاب", account: "حسابي", progress: "السلسلة والتقدّم", achievements: "الإنجازات" },
   home: {
     progress: "تقدّمكِ",
     of: "من",
@@ -48,6 +48,18 @@ const AR = {
     levelLabel: "المستوى",
     liveBadge: "مباشر",
     practiceToday: "تدرّبي اليوم",
+    startHere: "ابدئي من هنا!",
+    upNext: "التالي",
+    cheer: "هيّا!",
+    continueCta: "تابعي",
+    startCta: "ابدئي",
+    pathCount: "{done} من {total} دروس",
+    goalTitle: "الهدف: المستوى {level}",
+    goalDone: "أكملتِ المستوى {level}!",
+    goalLeft: "باقي {n} دروس",
+    goalAlmost: "باقي القليل",
+    liveTitle: "حصة مباشرة",
+    progressTitle: "السلسلة والتقدّم",
   },
   lessons: {
     title: "دروس المستوى",
@@ -108,7 +120,7 @@ const AR = {
 export type StudentCopy = typeof AR;
 
 const ES: StudentCopy = {
-  nav: { home: "Inicio", lessons: "Lecciones", review: "Repasar", live: "Directos", games: "Juegos", account: "Mi cuenta" },
+  nav: { home: "Inicio", lessons: "Lecciones", review: "Repasar", live: "Directos", games: "Juegos", account: "Mi cuenta", progress: "Racha y progreso", achievements: "Logros" },
   home: {
     progress: "Tu progreso",
     of: "de",
@@ -153,6 +165,18 @@ const ES: StudentCopy = {
     levelLabel: "Nivel",
     liveBadge: "En directo",
     practiceToday: "Practica hoy",
+    startHere: "¡Empieza aquí!",
+    upNext: "Siguiente",
+    cheer: "¡Vamos!",
+    continueCta: "Continuar",
+    startCta: "Empezar",
+    pathCount: "{done} de {total} lecciones",
+    goalTitle: "Meta: nivel {level}",
+    goalDone: "¡Nivel {level} completado!",
+    goalLeft: "Te quedan {n} lecciones",
+    goalAlmost: "te queda poco",
+    liveTitle: "Clase en directo",
+    progressTitle: "Racha y progreso",
   },
   lessons: {
     title: "Lecciones del nivel",

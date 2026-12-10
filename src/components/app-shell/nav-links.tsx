@@ -15,7 +15,7 @@ export interface NavItem {
   group?: string;
 }
 
-function isActive(pathname: string, item: NavItem) {
+export function isActive(pathname: string, item: NavItem) {
   if (item.also?.some((prefix) => pathname.startsWith(prefix))) return true;
   return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

@@ -1,0 +1,182 @@
+/* Student sidebar ("Menú abierto" design): a frosted rail of icons that widens with a springy
+   curve on hover (or keyboard focus) while the labels fade in from a blur, one after another.
+   Mirrored for right-to-left; no motion with prefers-reduced-motion. */
+
+.rail {
+  position: fixed;
+  inset-block: 24px;
+  inset-inline-start: 20px;
+  z-index: 40;
+  width: 64px;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 32px;
+  /* display comes from the component (hidden on mobile, flex from md up). */
+  flex-direction: column;
+  gap: 6px;
+  background: rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgb(20 20 40 / 0.07);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -20px rgb(120 40 80 / 0.25);
+  transition: width 0.55s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.45s;
+}
+.rail:hover,
+.rail:has(:focus-visible),
+.rail:has(details[open]) {
+  width: 232px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 30px 60px -22px rgb(120 40 80 / 0.38);
+}
+
+/* A row: icon on the start side, label beside it. Each row clips its own label, so the
+   account menu that opens above the last row is never cut off. */
+.item {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-inline: 8px;
+  border-radius: 22px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  color: #3a3a3c;
+  transition: background 0.2s, color 0.2s, transform 0.45s cubic-bezier(0.34, 1.5, 0.5, 1);
+  transition-delay: 0s;
+}
+.item:hover {
+  background: rgb(0 0 0 / 0.05);
+  color: #1d1d1f;
+}
+.item:focus-visible {
+  outline: 2px solid #d93a6f;
+  outline-offset: 1px;
+}
+.active,
+.active:hover {
+  background: rgb(217 58 111 / 0.14);
+  color: #c72e63;
+  font-weight: 600;
+}
+.icon {
+  flex: none;
+  color: #8e8e93;
+  transition: transform 0.35s cubic-bezier(0.34, 1.6, 0.5, 1), color 0.2s;
+}
+.active .icon { color: #c72e63; }
+.item:hover .icon {
+  color: #c72e63;
+  transform: scale(1.12);
+}
+
+.label {
+  opacity: 0;
+  white-space: nowrap;
+  transform: translateX(-14px);
+  filter: blur(4px);
+  transition: opacity 0.3s, transform 0.45s cubic-bezier(0.34, 1.5, 0.5, 1), filter 0.3s;
+}
+:global([dir="rtl"]) .label { transform: translateX(14px); }
+
+.rail:is(:hover, :has(:focus-visible), :has(details[open])) .label {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-delay: var(--delay, 0s);
+}
+.rail:is(:hover, :has(:focus-visible), :has(details[open])) .nudge {
+  transform: translateX(4px);
+  transition-delay: 0s, 0s, var(--delay, 0s);
+}
+:global([dir="rtl"]) .rail:is(:hover, :has(:focus-visible), :has(details[open])) .nudge {
+  transform: translateX(-4px);
+}
+
+/* Brand mascot: a little screen face whose eyes follow the pointer and smile on hover. */
+.logo {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #f2f2f5, #e4e4e9);
+  box-shadow: 0 1px 0 #fff inset, 0 4px 10px -6px rgb(0 0 0 / 0.3);
+  transition: transform 0.4s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.brand:hover .logo { transform: scale(1.1) rotate(-5deg); }
+.face {
+  position: relative;
+  width: 30px;
+  height: 20px;
+  border-radius: 10px;
+  background: #1d1d1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.eyes {
+  display: flex;
+  gap: 6px;
+  transition: transform 0.12s ease-out;
+}
+.eye {
+  width: 5px;
+  height: 5px;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  background: #fff;
+  animation: blink 5s infinite;
+  transition: width 0.2s, height 0.2s, border-radius 0.2s, background 0.2s;
+}
+.brand:hover .eyes { transform: translateY(-2px) !important; }
+.brand:hover .eye {
+  animation: none;
+  width: 7px;
+  height: 4px;
+  background: transparent;
+  border: 2px solid #fff;
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+}
+.blush {
+  position: absolute;
+  bottom: 4px;
+  width: 5px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #ff8fb1;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.mouth {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%) scale(0.6);
+  color: #fff;
+  font-size: 9px;
+  line-height: 9px;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.3s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.brand:hover .blush { opacity: 0.95; }
+.brand:hover .mouth {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+@keyframes blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail, .item, .icon, .label, .logo, .eyes, .eye, .mouth, .blush {
+    animation: none;
+    transition: none;
+  }
+}
