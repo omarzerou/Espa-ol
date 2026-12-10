@@ -1,11 +1,12 @@
+import { plural } from "@/i18n/plural";
 import Link from "next/link";
 import { Badge, type BadgeTone, GoLink, Tile, TileHeader } from "@/components/admin/ui";
 import type { Locale } from "@/i18n/config";
 import { ADMIN_COPY } from "@/i18n/app/admin-copy";
 import type { Person } from "@/lib/admin/queries";
-import { formatDayMonth, formatNumber } from "@/lib/format";
+import { formatDayMonth } from "@/lib/format";
 import s from "../admin.module.css";
-import { Avatar, fillText, Glyph } from "./shared";
+import { Avatar, Glyph } from "./shared";
 
 type PersonState = "active" | "expiring" | "expired" | "none" | "blocked";
 
@@ -101,7 +102,7 @@ export function TeachersTile({ lang, teachers }: { lang: Locale; teachers: Teach
       <ul>
         {teachers.map(({ person, students, levels, liveNow }, i) => {
           const name = person.full_name || person.email;
-          const count = fillText(t.studentsCount, { n: formatNumber(students, lang) });
+          const count = plural(lang, students, t.studentsCount);
           return (
             <li key={person.id} className={i < teachers.length - 1 ? "border-b border-[rgb(20_20_40/0.06)]" : ""}>
               <Link href={`/${lang}/admin/users/${person.id}`} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-white/50">

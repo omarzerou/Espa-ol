@@ -1,3 +1,4 @@
+import type { PluralForms } from "@/i18n/plural";
 import type { Locale } from "@/i18n/config";
 
 // Texts of the superadmin panel.
@@ -67,7 +68,7 @@ const ES = {
     pillScope: "Todo el sistema",
     title: "Panel de administración",
     subtitle: "Así va Español con Sara este mes.",
-    searchPlaceholder: "Buscar por nombre, correo o teléfono",
+    searchPlaceholder: "Buscar usuarios…",
     alertsButton: "Ver avisos",
     kpiStudents: "alumnas registradas",
     kpiNew: "+{n} este mes",
@@ -94,7 +95,7 @@ const ES = {
     states: { active: "Activo", expiring: "Caduca pronto", expired: "Caducado", none: "Sin plan", blocked: "Bloqueado" },
     teachers: "Profesores",
     add: "Añadir",
-    studentsCount: "{n} alumnas",
+    studentsCount: { one: "{n} alumna", other: "{n} alumnas" } as PluralForms,
     liveNow: "En directo",
     noTeachers: "Aún no hay profesoras.",
     content: "Contenido por nivel",
@@ -102,7 +103,7 @@ const ES = {
     publishedOf: "{p} de {t} publicadas",
     noContent: "Aún no hay niveles.",
     alerts: "Avisos",
-    alertsCount: "{n} pendientes",
+    alertsCount: { one: "{n} pendiente", other: "{n} pendientes" } as PluralForms,
     noAlerts: "Todo en orden: no hay avisos.",
     noLink: "Clase sin enlace",
     noLinkDetail: "«{title}» empieza el {date}",
@@ -311,7 +312,7 @@ const AR: AdminCopy = {
     pillScope: "النظام كاملاً",
     title: "لوحة الإدارة",
     subtitle: "هكذا تسير «الإسبانية مع سارة» هذا الشهر.",
-    searchPlaceholder: "ابحثي بالاسم أو البريد أو الهاتف",
+    searchPlaceholder: "ابحثي عن مستخدمة…",
     alertsButton: "عرض التنبيهات",
     kpiStudents: "طالبة مسجّلة",
     kpiNew: "+{n} هذا الشهر",
@@ -338,7 +339,7 @@ const AR: AdminCopy = {
     states: { active: "مفعّلة", expiring: "تنتهي قريباً", expired: "منتهية", none: "بدون خطة", blocked: "موقوفة" },
     teachers: "الأساتذة",
     add: "إضافة",
-    studentsCount: "{n} طالبة",
+    studentsCount: { zero: "لا طالبات", one: "طالبة واحدة", two: "طالبتان", few: "{n} طالبات", many: "{n} طالبة", other: "{n} طالبة" },
     liveNow: "مباشر الآن",
     noTeachers: "لا توجد أستاذات بعد.",
     content: "المحتوى حسب المستوى",
@@ -346,7 +347,7 @@ const AR: AdminCopy = {
     publishedOf: "{p} من {t} منشورة",
     noContent: "لا توجد مستويات بعد.",
     alerts: "التنبيهات",
-    alertsCount: "{n} بانتظار المتابعة",
+    alertsCount: { one: "تنبيه واحد", two: "تنبيهان", few: "{n} تنبيهات", many: "{n} تنبيهًا", other: "{n} تنبيه" },
     noAlerts: "كل شيء على ما يرام: لا توجد تنبيهات.",
     noLink: "حصة بدون رابط",
     noLinkDetail: "«{title}» تبدأ في {date}",

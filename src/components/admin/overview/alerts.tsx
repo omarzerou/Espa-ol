@@ -1,3 +1,4 @@
+import { plural } from "@/i18n/plural";
 import Link from "next/link";
 import { Badge, FormContext, Tile, TileHeader } from "@/components/admin/ui";
 import { WhatsappLink } from "@/components/ui/whatsapp-link";
@@ -48,7 +49,7 @@ export function AlertsTile({ lang, groups, classesWithoutLink }: AlertsTileProps
   return (
     <Tile id="avisos" delay={0.4} label={d.alerts} className="col-span-2 flex scroll-mt-24 flex-col gap-2.5 p-[22px] lg:col-span-6">
       <TileHeader title={d.alerts}>
-        {total > 0 ? <Badge tone="red">{fillText(d.alertsCount, { n: total })}</Badge> : null}
+        {total > 0 ? <Badge tone="red">{plural(lang, total, d.alertsCount)}</Badge> : null}
       </TileHeader>
       {total === 0 ? <p className="py-4 text-[13.5px] text-subtle">{d.noAlerts}</p> : null}
 
