@@ -69,7 +69,7 @@ export function TeacherShell({ lang, user, children }: TeacherShellProps) {
         signOut={signOutForm}
       />
 
-      <header className={`${styles.topbar} ${styles.glass}`}>
+      <header className={`${styles.topbar} ${styles.glass} backdrop-blur-[26px] backdrop-saturate-[1.7]`}>
         <Link href={homeHref} className={`${styles.brand} !mb-0 min-w-0 !gap-2.5`}>
           <LogoFace size={36} />
           <span className="flex min-w-0 flex-col leading-tight">

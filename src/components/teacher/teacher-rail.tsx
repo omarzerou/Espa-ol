@@ -71,7 +71,7 @@ export function TeacherRail({ lang, brand, panel, homeHref, items, user, menuLab
   const current = activeItem(pathname, items);
 
   return (
-    <aside className={`${styles.rail} ${styles.glass}`} aria-label={panel}>
+    <aside className={`${styles.rail} ${styles.glass} backdrop-blur-[26px] backdrop-saturate-[1.7]`} aria-label={panel}>
       <Link href={homeHref} className={styles.brand} title={brand}>
         <LogoFace />
         <span className={`${styles.label} flex flex-col leading-tight`}>

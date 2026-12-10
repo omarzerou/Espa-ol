@@ -43,8 +43,6 @@
 
 .glass {
   background: rgb(255 255 255 / 0.7);
-  backdrop-filter: blur(26px) saturate(170%);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
   border: 1px solid rgb(20 20 40 / 0.07);
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -20px rgb(120 40 80 / 0.25);
 }
@@ -53,7 +51,8 @@
 
 .rail {
   position: fixed;
-  z-index: 40;
+  z-index: 60;
+  isolation: isolate;
   inset-inline-start: 20px;
   top: 24px;
   bottom: 24px;
@@ -65,17 +64,21 @@
   display: none;
   flex-direction: column;
   gap: 6px;
-  transition: width 0.55s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.45s;
+  background: rgb(255 255 255 / 0.82);
+  transition: width 0.55s cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow 0.45s, background 0.3s;
 }
 @media (min-width: 768px) {
   .rail {
     display: flex;
   }
 }
+/* Open: it floats over the page, so it must be solid enough to read (not see-through).
+   The blur itself comes from Tailwind classes: Lightning CSS keeps only the -webkit- form here. */
 .rail:hover,
 .rail:focus-within {
   width: 232px;
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 30px 60px -22px rgb(120 40 80 / 0.38);
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 30px 70px -18px rgb(120 40 80 / 0.45), 0 0 0 1px rgb(20 20 40 / 0.06);
 }
 
 .brand {
@@ -284,8 +287,6 @@
 
 .tile {
   background: rgb(255 255 255 / 0.55);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
   border: 1px solid rgb(255 255 255 / 0.75);
   box-shadow: 0 1px 2px rgb(20 20 40 / 0.04), 0 14px 34px -18px rgb(120 40 80 / 0.25);
   border-radius: 26px;
