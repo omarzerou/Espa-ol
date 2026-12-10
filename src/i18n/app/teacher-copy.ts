@@ -8,6 +8,7 @@ const AR = {
   panel: "لوحة الأستاذة",
   dashboard: {
     role: "أستاذة",
+    minutes: "{n} دقيقة",
     levels: "الإسبانية {range}",
     greeting: { morning: "صباح الخير، {name}", afternoon: "مساء الخير، {name}", evening: "طاب مساؤكِ، {name}" },
     noClassesToday: "ليست لديكِ حصص مباشرة اليوم",
@@ -151,6 +152,7 @@ const ES: TeacherCopy = {
   panel: "Panel de la profesora",
   dashboard: {
     role: "Profesora",
+    minutes: "{n} min",
     levels: "Español {range}",
     greeting: { morning: "Buenos días, {name}", afternoon: "Buenas tardes, {name}", evening: "Buenas noches, {name}" },
     noClassesToday: "Hoy no tienes clases en directo",

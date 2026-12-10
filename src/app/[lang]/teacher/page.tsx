@@ -95,11 +95,9 @@ export default async function TeacherHomePage({ params }: PageProps<"/[lang]/tea
           <div className="flex flex-wrap gap-2">
             <span className="inline-flex h-6 items-center rounded-full bg-[#1d1d1f] px-2.5 text-[12px] font-semibold text-white">{copy.role}</span>
             {range ? (
-              <span className="inline-flex h-6 items-center rounded-full bg-[rgb(217_58_111/0.14)] px-2.5 text-[12px] font-semibold text-[#c72e63]">
-                {copy.levels.replace("{range}", "")}
-                <span dir="ltr" className="ms-1">
-                  {range}
-                </span>
+              <span className="inline-flex h-6 items-center gap-1 rounded-full bg-[rgb(217_58_111/0.14)] px-2.5 text-[12px] font-semibold text-[#c72e63]">
+                <span>{copy.levels.replace("{range}", "").trim()}</span>
+                <span dir="ltr">{range}</span>
               </span>
             ) : null}
           </div>
@@ -108,7 +106,7 @@ export default async function TeacherHomePage({ params }: PageProps<"/[lang]/tea
           </h1>
           <p className="text-[15px] text-[#6e6e73] md:text-[16px]">{summary}</p>
         </div>
-        <div className={`${styles.glass} flex h-12 w-full items-center gap-2.5 rounded-full ps-4 pe-2 md:w-auto md:min-w-[300px]`}>
+        <div className={`${styles.glass} backdrop-blur-[26px] backdrop-saturate-[1.7] flex h-12 w-full items-center gap-2.5 rounded-full ps-4 pe-2 md:w-auto md:min-w-[300px]`}>
           <TeacherSearch entries={searchEntries(lang, data)} placeholder={copy.search} label={copy.searchLabel} empty={copy.noResults} />
           <AlertsBell alerts={alerts} label={copy.bell} empty={copy.bellEmpty} />
         </div>

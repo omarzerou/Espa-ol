@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { LocalTime } from "@/components/ui/local-time";
 import { WhatsappLink } from "@/components/ui/whatsapp-link";
@@ -75,6 +75,22 @@ function SeeAll({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
+/** Details joined by " · ", each one isolated so numbers never jump across in Arabic; a line never starts with "·". */
+function MetaLine({ parts }: { parts: ReactNode[] }) {
+  return (
+    <>
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          <span className="whitespace-nowrap">
+            <bdi>{part}</bdi>
+            {i < parts.length - 1 ? " ·" : null}
+          </span>{" "}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 /** "today", "yesterday", "4 days ago"... from two school days. */
 export function relativeDay(lang: Locale, daysAgo: number): string {
   return new Intl.RelativeTimeFormat(INTL_LOCALE[lang], { numeric: "auto" }).format(-daysAgo, "day");
@@ -87,7 +103,7 @@ export function NextClassHero({ lang, next }: { lang: Locale; next: TeacherLiveC
   const live = TEACHER_COPY[lang].live;
   const base = `/${lang}/teacher/live`;
   return (
-    <section className={`${styles.tile} ${styles.hero} flex flex-wrap items-center gap-5 p-6 md:gap-6 md:px-8 md:py-7`}>
+    <section className={`${styles.tile} backdrop-blur-[28px] backdrop-saturate-[1.8] ${styles.hero} flex flex-wrap items-center gap-5 p-6 md:gap-6 md:px-8 md:py-7`}>
       <span className={`${styles.pulse} flex size-16 shrink-0 items-center justify-center rounded-full bg-white`} aria-hidden="true">
         <svg width="30" height="30" viewBox="0 0 24 24" className="text-[#4a1026]">
           <path fill="currentColor" d="M4 20q-.825 0-1.412-.587T2 18V6q0-.825.588-1.412T4 4h12q.825 0 1.413.588T18 6v4.5l3.15-3.15q.25-.25.55-.125t.3.475v8.6q0 .35-.3.475t-.55-.125L18 13.5V18q0 .825-.587 1.413T16 20z" />
@@ -101,8 +117,15 @@ export function NextClassHero({ lang, next }: { lang: Locale; next: TeacherLiveC
           <>
             <span className="text-[28px] leading-[1.05] font-bold tracking-[-0.03em] break-words md:text-[34px]">{next.title}</span>
             <span className="text-[13px] text-[#f8c9da]">
-              <LocalTime iso={next.starts_at} lang={lang} /> · {next.duration_min} min · <span dir="ltr">{next.level}</span> ·{" "}
-              {plural(lang, next.max_students, copy.counts.seats)} · {next.only_my_students ? live.forMine : live.forLevel}
+              <MetaLine
+                parts={[
+                  <LocalTime key="t" iso={next.starts_at} lang={lang} />,
+                  copy.minutes.replace("{n}", String(next.duration_min)),
+                  <span key="l" dir="ltr">{next.level}</span>,
+                  plural(lang, next.max_students, copy.counts.seats),
+                  next.only_my_students ? live.forMine : live.forLevel,
+                ]}
+              />
             </span>
           </>
         ) : (
@@ -168,7 +191,7 @@ export function StatTiles({ lang, stats }: { lang: Locale; stats: { active: numb
   return (
     <>
       {tiles.map((t, i) => (
-        <section key={t.label} className={`${styles.tile} col-span-6 flex flex-col gap-3 p-[18px] lg:col-span-3`} style={{ animationDelay: `${0.08 + i * 0.04}s` }}>
+        <section key={t.label} className={`${styles.tile} backdrop-blur-[28px] backdrop-saturate-[1.8] col-span-6 flex flex-col gap-3 p-[18px] lg:col-span-3`} style={{ animationDelay: `${0.08 + i * 0.04}s` }}>
           <div className="flex items-center justify-between">
             <span className="flex size-[38px] items-center justify-center rounded-xl" style={{ background: t.tint }} aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" style={{ color: t.color }}>
@@ -215,7 +238,7 @@ export function StudentsTable({ lang, students, today, daysSince, limit, seeAllH
   const copy = copyOf(lang);
   const rows = limit ? students.slice(0, limit) : students;
   return (
-    <section className={`${styles.tile} col-span-12 flex flex-col gap-1.5 p-[22px] ${wide ? "" : "lg:col-span-7"}`} style={{ animationDelay: ".24s" }}>
+    <section className={`${styles.tile} backdrop-blur-[28px] backdrop-saturate-[1.8] col-span-12 flex flex-col gap-1.5 p-[22px] ${wide ? "" : "lg:col-span-7"}`} style={{ animationDelay: ".24s" }}>
       <TileHead title={title}>
         {seeAllHref && students.length > 0 ? <SeeAll href={seeAllHref}>{copy.seeAll}</SeeAll> : null}
         {badge ? <Pill>{badge}</Pill> : null}
@@ -289,7 +312,7 @@ export function Agenda({ lang, today, upcoming, now }: { lang: Locale; today: Te
   const showToday = today.length > 0;
   const items = showToday ? today : upcoming.slice(0, 3);
   return (
-    <section className={`${styles.tile} col-span-12 flex flex-col gap-3.5 p-[22px] lg:col-span-5`} style={{ animationDelay: ".28s" }}>
+    <section className={`${styles.tile} backdrop-blur-[28px] backdrop-saturate-[1.8] col-span-12 flex flex-col gap-3.5 p-[22px] lg:col-span-5`} style={{ animationDelay: ".28s" }}>
       <TileHead title={showToday ? copy.agendaToday : copy.agendaNext}>
         {items.length > 0 ? <Pill>{plural(lang, items.length, copy.counts.events)}</Pill> : null}
       </TileHead>
@@ -309,7 +332,7 @@ export function Agenda({ lang, today, upcoming, now }: { lang: Locale; today: Te
                 {c.title} · {copy.live}
               </span>
               <span className="text-[11px] text-[#6e6e73]">
-                <span dir="ltr">{c.level}</span> · {c.duration_min} min · {plural(lang, c.max_students, copy.counts.seats)}
+                <MetaLine parts={[<span key="l" dir="ltr">{c.level}</span>, copy.minutes.replace("{n}", String(c.duration_min)), plural(lang, c.max_students, copy.counts.seats)]} />
               </span>
             </span>
           </Link>
@@ -333,9 +356,20 @@ export function Agenda({ lang, today, upcoming, now }: { lang: Locale; today: Te
 export function NeedNudge({ lang, students, daysSince }: { lang: Locale; students: StudentWithPhoto[]; daysSince: (day: string) => number }) {
   const copy = copyOf(lang);
   return (
-    <section className={`${styles.tile} col-span-12 flex flex-col gap-1.5 p-[22px] lg:col-span-6`} style={{ animationDelay: ".32s" }}>
+    <section className={`${styles.tile} backdrop-blur-[28px] backdrop-saturate-[1.8] col-span-12 flex flex-col gap-1.5 p-[22px] lg:col-span-6`} style={{ animationDelay: ".32s" }}>
       <TileHead title={copy.nudgeTitle}>{students.length > 0 ? <Pill tone="indigo">{plural(lang, students.length, copy.counts.pending)}</Pill> : null}</TileHead>
-      <p className="text-[12px] text-[#6e6e73]">{students.length > 0 ? copy.nudgeHint : copy.nudgeEmpty}</p>
+      {students.length > 0 ? (
+        <p className="text-[12px] text-[#6e6e73]">{copy.nudgeHint}</p>
+      ) : (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 py-6 text-center">
+          <span className="flex size-12 items-center justify-center rounded-full bg-[rgb(52_199_89/0.14)] text-[#1e8a4c]" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </span>
+          <p className="max-w-[260px] text-[13px] text-[#6e6e73]">{copy.nudgeEmpty}</p>
+        </div>
+      )}
       <ul>
         {students.map((s) => (
           <li key={s.id} className="flex items-center gap-3 border-b border-[rgb(20_20_40/0.06)] py-2.5 last:border-0">
@@ -372,7 +406,7 @@ export function WeeklyActivity({ lang, week, today }: { lang: Locale; week: { da
   const long = new Intl.DateTimeFormat(INTL_LOCALE[lang], { weekday: "long", timeZone: "UTC" });
   const dayName = (day: string, f: Intl.DateTimeFormat) => f.format(new Date(`${day}T12:00:00Z`));
   return (
-    <section className={`${styles.tile} col-span-12 flex flex-col gap-3.5 p-[22px] lg:col-span-6`} style={{ animationDelay: ".36s" }}>
+    <section className={`${styles.tile} backdrop-blur-[28px] backdrop-saturate-[1.8] col-span-12 flex flex-col gap-3.5 p-[22px] lg:col-span-6`} style={{ animationDelay: ".36s" }}>
       <TileHead title={copy.activityTitle}>
         <Pill tone="green">{copy.thisWeek}</Pill>
       </TileHead>
